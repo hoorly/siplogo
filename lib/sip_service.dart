@@ -56,30 +56,19 @@ void dartOnCallMediaState(int callId) {
       print("[⚠️ PJSIP Media] Звонок активен, но аудио-слот еще не выделен.");
     }
 
-    // Не надо везде "Билли заряжай" делать на камеру, если звонок без нее
-    bool hasActiveVideo = false;
-    final int mediaCnt = callInfo.ref.media_cnt;
-    for (int i = 0; i < mediaCnt; i++) {
-      final media = callInfo.ref.media[i];
-      if (media.type == pjmedia_type.PJMEDIA_TYPE_VIDEO &&
-          media.status == pjsua_call_media_status.PJSUA_CALL_MEDIA_ACTIVE) {
-        hasActiveVideo = true;
-        break;
-      }
-    }
-
     // АКТИВАЦИЯ И ВЫВОД ВИДЕО-ОКНА SDL2
     // Запрашиваем у PJSIP индекс видео-окна, которое закрепилось за этим звонком
     final int videoWinId = _pjsipGlobal.pjsua_call_get_vid_win(callId);
 
-    if (hasActiveVideo && videoWinId != -1) {
+    if (videoWinId != -1) {
       print(
-        "[📹 PJSIP Video] Видео согласовано! Окно ID: $videoWinId. Активируем SDL2...",
+        "[📹 PJSIP Video] Обнаружено активное видео-окно ID: $videoWinId. Активируем рендеринг SDL2...",
       );
-      // открываем SDL2 окно на экране (1 = TRUE)
+
+      // Явно командуем PJSIP и SDL2 отобразить окно на экране (1 = TRUE)
       final int winStatus = _pjsipGlobal.pjsua_vid_win_set_show(videoWinId, 1);
       if (winStatus == 0) {
-        print("[✅ PJSIP Video] Окно SDL2 выведено!");
+        print("[✅ PJSIP Video] Окно SDL2 успешно выведено на экран macOS!");
 
         // 🚨 РАЗБЛОКИРУЕМ ОТПРАВКУ ВИДЕО С КАМЕРЫ (Снимаем с паузы)
         // Аргументы: call_id, индекс видеопотока (обычно 0), операция (1 = PJSUA_CALL_VID_STRM_START)
@@ -90,37 +79,30 @@ void dartOnCallMediaState(int callId) {
         );
 
         if (vidStreamStatus == 0) {
-          print("[🚀 PJSIP Video] Трансляция локальной камеры заряжена!");
-        }
-        // Состояние для кнопки видео
-        if (_lastCallState.state == "Разговор" &&
-            _lastCallState.isVideoEnabled != hasActiveVideo) {
-          _emitCallState(
-            SipCallState(
-              state: _lastCallState.state,
-              statusCode: _lastCallState.statusCode,
-              remoteNumber: _lastCallState.remoteNumber,
-              isVideoEnabled: hasActiveVideo,
-            ),
+          print(
+            "[🚀 PJSIP Video] Сигнал на запуск трансляции локальной камеры успешно отправлен!",
+          );
+        } else {
+          print(
+            "[❌ PJSIP Video] Не удалось запустить локальный энкодер, код: $vidStreamStatus",
           );
         }
+      } else {
+        print(
+          "[❌ PJSIP Video] Не удалось отобразить окно SDL2, код: $winStatus",
+        );
       }
     } else {
-      // Тушим камеру кыбеням раз без нее
-      if (videoWinId != -1) {
-        _pjsipGlobal.pjsua_vid_win_set_show(videoWinId, 0);
-      }
-      _pjsipGlobal.pjsua_call_set_vid_strm(
-        callId,
-        pjsua_call_vid_strm_op.PJSUA_CALL_VID_STRM_STOP_TRANSMIT,
-        ffi.nullptr,
-      );
       print(
-        "[ℹ️ PJSIP Video] Аудиозвонок (удаленная сторона без видео). Камера погашена.",
+        "[⚠️ PJSIP Video] Видео-окно еще не создано. Возможно, удаленная сторона ответила без видео (Audio-Only).",
       );
     }
+  } else {
+    print(
+      "[❌ PJSIP Media] Не удалось получить информацию о звонке ID: $callId, код ошибки: $status",
+    );
   }
-  // Освобождаем выделенную память
+  // Освобождаем выделенную память, чтобы избежать утечек
   calloc.free(callInfo);
 }
 
@@ -142,7 +124,6 @@ void dartOnCallState(int callId, ffi.Pointer<pjsip_rx_data> rdata) {
           state: "Входящий вызов...",
           statusCode: state.value,
           remoteNumber: _lastCallState.remoteNumber,
-          isVideoEnabled: _lastCallState.isVideoEnabled,
         ),
       );
       _activeCallId = callId;
@@ -154,17 +135,15 @@ void dartOnCallState(int callId, ffi.Pointer<pjsip_rx_data> rdata) {
           state: "Вызываю...",
           statusCode: state.value,
           remoteNumber: _lastCallState.remoteNumber,
-          isVideoEnabled: _lastCallState.isVideoEnabled,
         ),
       );
       _activeCallId = callId;
-    } else if (state == pjsip_inv_state.PJSIP_INV_STATE_CONFIRMED) {
+    } else if (state.value == pjsip_inv_state.PJSIP_INV_STATE_CONFIRMED) {
       _emitCallState(
         SipCallState(
           state: "Разговор",
           statusCode: state.value,
           remoteNumber: _lastCallState.remoteNumber,
-          isVideoEnabled: _lastCallState.isVideoEnabled,
         ),
       );
       _activeCallId = callId;
@@ -174,7 +153,6 @@ void dartOnCallState(int callId, ffi.Pointer<pjsip_rx_data> rdata) {
           state: "Завершен",
           statusCode: state.value,
           remoteNumber: _lastCallState.remoteNumber,
-          isVideoEnabled: _lastCallState.isVideoEnabled,
         ),
       );
       _activeCallId = -1; // Сбрасываем ID
@@ -188,7 +166,6 @@ void dartOnCallState(int callId, ffi.Pointer<pjsip_rx_data> rdata) {
       SipCallState(
         state: "Завершен",
         remoteNumber: _lastCallState.remoteNumber,
-        isVideoEnabled: _lastCallState.isVideoEnabled,
       ),
     );
     _activeCallId = -1;
@@ -290,13 +267,11 @@ class SipCallState {
   final String state; // "Вызываю...", "Разговор", "Завершен" и т.д.
   final int statusCode; // SIP-код (например: 200, 486, 404, 603)
   final String remoteNumber; // Номер собеседника
-  final bool isVideoEnabled; // Тумлер для видео
 
   SipCallState({
     required this.state,
     this.statusCode = 0,
     this.remoteNumber = '',
-    this.isVideoEnabled = false,
   });
 
   String getReason() {
@@ -432,13 +407,6 @@ class SipService {
 
     // Задаем лимиты медиа-портов
     mediaCfg.ref.max_media_ports = 32;
-    // если на PCMU согласуется, то двойной ресемплинг 48->8 будет треск давать
-    //mediaCfg.ref.clock_rate = 48000;      // Работаем на частоте 48 кГц
-    //mediaCfg.ref.snd_clock_rate = 48000;  // Частота звуковой карты
-    // Параметры качества звука
-    mediaCfg.ref.quality = 10;            // Максимальное качество ресемплинга (от 1 до 10, по умолчанию 4)
-    mediaCfg.ref.ec_tail_len = 200;       // Длина хвоста эхоподавления (200 мс)
-    mediaCfg.ref.no_vad = 1;              // Отключаем VAD, чтобы не «съедало» начала и концы фраз
 
     // Инициализируем и запускаем стек
     final int initStatus = _pjsipGlobal.pjsua_init(uaCfg, logCfg, mediaCfg);
@@ -462,7 +430,6 @@ class SipService {
     _pjsipGlobal.pjsua_start();
     print("[🚀] PJSIP запущен с поддержкой входящих вызовов!");
     _isInitialized = true;
-    _configureAudioCodecs();
 
     // 📹 ПРОВЕРКА ВИДЕО-УСТРОЙСТВ ПОСЛЕ СТАРТА
     final int vidDevCount = _pjsipGlobal.pjmedia_vid_dev_count();
@@ -630,8 +597,7 @@ class SipService {
       // Из-за m=text 4002 RTP/AVP 100 98
       // для ДСИ валится звонок с ошибкой 486 Busy here
       callSetting.ref.aud_cnt = 1;
-      callSetting.ref.vid_cnt =
-          0; // По умолчанию, стартуем без видео, re-INVITE в помощь
+      callSetting.ref.vid_cnt = 1;
 
       // Поле txt_cnt отвечает за Real-Time Text. Выставляем в 0.
       callSetting.ref.txt_cnt = 0;
@@ -770,91 +736,5 @@ class SipService {
     } else {
       print("[❌ PJSIP] Ошибка поднятия трубки. Код: $status");
     }
-  }
-
-  // ПЕРЕКЛЮЧЕНИЕ ВИДЕО ВО ВРЕМЯ РАЗГОВОРА (SIP re-INVITE)
-  void toggleVideo(bool enable) {
-    if (_activeCallId == -1) return;
-    final op = enable
-        ? pjsua_call_vid_strm_op.PJSUA_CALL_VID_STRM_ADD
-        : pjsua_call_vid_strm_op.PJSUA_CALL_VID_STRM_REMOVE;
-    print("[📹 PJSIP] Запрос на ${enable ? 'включение' : 'выключение'} видео...");
-
-    final status = _pjsipGlobal.pjsua_call_set_vid_strm(
-      _activeCallId,
-      op,
-      ffi.nullptr,
-    );
-
-    if (status == 0) {
-      // Включаем видос, если собеседник отклонит видео,
-      // dartOnCallMediaState сам вернет флаг в false.
-      _emitCallState(
-        SipCallState(
-          state: _lastCallState.state,
-          statusCode: _lastCallState.statusCode,
-          remoteNumber: _lastCallState.remoteNumber,
-          isVideoEnabled: enable,
-        ),
-      );
-    } else {
-      print("[❌ PJSIP] Не удалось изменить видеопоток, код: $status");
-    }
-  }
-
-  void _configureAudioCodecs() {
-    /* Поднимаем повыше кодеки чем PCMU 8000 Гц
-       для более высокого качества связи, ибо без этого
-       будет такая картина, а хотелось бы через OPUS/G722
-uuid_dump 857c7ee2-4c66-402b-84d3-0a9be88bad5b
-...
-Channel-Read-Codec-Name: PCMU
-Channel-Read-Codec-Rate: 8000
-Channel-Write-Codec-Name: PCMU
-Channel-Write-Codec-Rate: 8000
-variable_rtp_use_codec_string: OPUS,G722,PCMU,PCMA,H264,VP8
-    */
-    final maxCodecs = 32;
-    final codecInfoArray = calloc<pjsua_codec_info>(maxCodecs);
-    final codecCountPtr = calloc<ffi.UnsignedInt>();
-    codecCountPtr.value = maxCodecs;
-
-    if (_pjsipGlobal.pjsua_enum_codecs(codecInfoArray, codecCountPtr.cast()) == 0) {
-      final count = codecCountPtr.value;
-      print("[🎵 PJSIP] Доступные аудио-кодеки ($count):");
-
-      for (int i = 0; i < count; i++) {
-        final codec = codecInfoArray[i];
-        final String codecId = codec.codec_id.ptr$1.cast<Utf8>().toDartString(
-          length: codec.codec_id.slen,
-        );
-        print("    -> $codecId (приоритет: ${codec.priority})");
-
-        final List<ffi.Pointer> tracker = [];
-        final codecIdPjStr = _createPjsipString(codecId, tracker);
-
-        // Выставляем высший приоритет для HD-кодеков
-        if (codecId.toLowerCase().contains('opus')) {
-          _pjsipGlobal.pjsua_codec_set_priority(codecIdPjStr, 255);
-        } else if (codecId.toLowerCase().contains('g722')) {
-          _pjsipGlobal.pjsua_codec_set_priority(codecIdPjStr, 250);
-        } else if (codecId.toLowerCase().contains('pcmu') ||
-            codecId.toLowerCase().contains('pcma')) {
-          // Оставляем как запасной вариант
-          _pjsipGlobal.pjsua_codec_set_priority(codecIdPjStr, 130);
-        } else {
-          // Отключаем старые мыльные кодеки (speex, gsm, ilbc)
-          _pjsipGlobal.pjsua_codec_set_priority(codecIdPjStr, 0);
-        }
-
-        calloc.free(codecIdPjStr);
-        for (final ptr in tracker) {
-          calloc.free(ptr);
-        }
-      }
-    }
-
-    calloc.free(codecInfoArray);
-    calloc.free(codecCountPtr);
   }
 }
