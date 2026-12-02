@@ -183,8 +183,33 @@ class _DialpadScreenState extends State<DialpadScreen> {
                   // РЯД С КНОПКАМИ УПРАВЛЕНИЯ ЗВOНКОМ
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // КНОПКА СБРОСА (Отображается ВСЕГДА)
+                     children: [
+                       // КНОПКА ВКЛ/ВЫКЛ ВИДЕО
+                      if (stateText == "Разговор") ...[
+                        IconButton(
+                          icon: Icon(
+                               (callState?.isVideoEnabled ?? false)
+                                       ? Icons.videocam
+                                       : Icons.videocam_off,
+                               size: 32,
+                             ),
+                          color: Colors.white,
+                          style: IconButton.styleFrom(
+                            backgroundColor:
+                                 (callState?.isVideoEnabled ?? false)
+                                         ? Colors.blueAccent
+                                         : Colors.white24,
+                            padding: const EdgeInsets.all(20),
+                             ),
+                          onPressed: () {
+                            final currentVid =
+                                callState?.isVideoEnabled ?? false;
+                            widget.sipService.toggleVideo(!currentVid);
+                             },
+                         ),
+                        const SizedBox(width: 32),
+                       ],
+                       // КНОПКА СБРОСА (Отображается ВСЕГДА)
                       IconButton(
                         icon: const Icon(Icons.call_end, size: 36),
                         color: Colors.white,
@@ -215,10 +240,11 @@ class _DialpadScreenState extends State<DialpadScreen> {
                             padding: const EdgeInsets.all(20),
                           ),
                           onPressed: () {
-                            if (mounted) {
-                              widget.sipService.answer(); // Поднять трубку
+                             if (mounted) {
+                               // Поднять трубку (видео по умолчанию погашено)
+                             widget.sipService.answer(withVideo: false);
                               // Окно НЕ закрываем, так как статус сменится на "Разговор"
-                            }
+                              }
                           },
                         ),
                       ],
