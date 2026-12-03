@@ -25,6 +25,10 @@ class _DialpadScreenState extends State<DialpadScreen> {
   final FocusNode _focusNode = FocusNode();
   // ДОБАВЛЯЕМ ФЛАГ БЛОКИРОВКИ ПОВТОРНЫХ ЗВОНКОВ
   bool _isCallingInProgress = false;
+  // Таймер и подписка на него
+  Timer? _callTimer;
+  StreamSubscription<SipCallState>? _callTimerSub;
+  final ValueNotifier<int> _secondsNotifier = ValueNotifier<int>(0);
 
   @override
   void initState() {
@@ -36,16 +40,33 @@ class _DialpadScreenState extends State<DialpadScreen> {
       });
     }
     // СЛУШАЕМ СТАТУС ЗВОНКА. Если пошел вызов — открываем карточку управления звонком
-    _callStatusSubscription = sipCallStateStream.listen((callStatus) {
-      // ПРОВЕРЯЕМ, ЧТО ВИДЖЕТ СУЩЕСТВУЕТ В ДЕРЕВЕ
-      if (!mounted) return;
+      _callStatusSubscription = sipCallStateStream.listen((callStatus) {
+          // ПРОВЕРЯЕМ, ЧТО ВИДЖЕТ СУЩЕСТВУЕТ В ДЕРЕВЕ
+         if (!mounted) return;
       if (callStatus.state == "Вызываю..." ||
           callStatus.state == "Входящий вызов...") {
         _showCallDialog(context);
-      } else if (callStatus.state == "Завершен") {
-        setState(() {
-          _isCallingInProgress = false;
-        });
+       } else if (callStatus.state == "Завершен") {
+         setState(() {
+            _isCallingInProgress = false;
+          });
+        }
+      });
+
+      // Как только соединились - запускаем таймер разговора
+      _callTimerSub = sipCallStateStream.listen((s) {
+      if (!mounted) return;
+      if (s.state == "Разговор") {
+        if (_callTimer == null) {
+          _secondsNotifier.value = 0;
+          _callTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+            _secondsNotifier.value += 1;
+          });
+        }
+      } else if (s.state == "Завершен") {
+        _callTimer?.cancel();
+        _callTimer = null;
+        _secondsNotifier.value = 0;
       }
     });
     // Запрашиваем фокус сразу после отрисовки первого кадра
@@ -56,9 +77,19 @@ class _DialpadScreenState extends State<DialpadScreen> {
 
   @override
   void dispose() {
+    _callTimer?.cancel();
+    _callTimerSub?.cancel();
+    _secondsNotifier.dispose();
     _callStatusSubscription?.cancel();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  // Вспомогальная функция для отрисовки строки таймера
+  String _formatDuration(int seconds) {
+    final mm = (seconds ~/ 60).toString().padLeft(2, "0");
+    final ss = (seconds % 60).toString().padLeft(2, "0");
+    return "$mm:$ss";
   }
 
   void _handleKeyEvent(KeyEvent event) {
@@ -81,9 +112,9 @@ class _DialpadScreenState extends State<DialpadScreen> {
   }
 
   // ФУНКЦИЯ ОТОБРАЖЕНИЯ ОКНА АКТИВНОГО ВЫЗОВА
-  void _showCallDialog(BuildContext context) {
+   void _showCallDialog(BuildContext context) {
     if (_isDialogShowing) {
-      return; // Не открываем повторно
+       return; // Не открываем повторно
     }
     // Выставляем флаг, что окно открыто
     _isDialogShowing = true;
@@ -104,7 +135,7 @@ class _DialpadScreenState extends State<DialpadScreen> {
             final callState = snapshot.data;
             final stateText = callState?.state ?? "Завершен";
             final bool isIncoming = stateText == "Входящий вызов...";
-            // Определяем заголовок
+             // Определяем заголовок
             String displayTitle;
             if (callState != null && callState.remoteNumber.isNotEmpty) {
               displayTitle = formatPhoneNumber(callState.remoteNumber);
@@ -115,8 +146,8 @@ class _DialpadScreenState extends State<DialpadScreen> {
             }
 
             // Если звонок завершился на стороне АТС/собеседника — автоматически закрываем окно
-            if (stateText == "Завершен") {
-              // Используем Future.microtask вместо addPostFrameCallback.
+              if (stateText == "Завершен") {
+                  // Используем Future.microtask вместо addPostFrameCallback.
               // Это гарантирует выполнение pop() сразу после завершения текущего цикла сборки виджета.
               Future.microtask(() async {
                 // Для надежности используем Navigator.pop с контекстом диалога,
@@ -155,15 +186,27 @@ class _DialpadScreenState extends State<DialpadScreen> {
                       color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    stateText,
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Colors.indigo.shade100,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                   const SizedBox(height: 12),
+                     stateText == "Разговор"
+                           ? ValueListenableBuilder<int>(
+                            valueListenable: _secondsNotifier,
+                            builder: (context, sec, _) => Text(
+                                _formatDuration(sec),
+                               style: TextStyle(
+                                 fontSize: 18,
+                                 color: Colors.indigo.shade100,
+                                 fontWeight: FontWeight.w500,
+                                ),
+                               ),
+                             )
+                           : Text(
+                             stateText,
+                             style: TextStyle(
+                               fontSize: 18,
+                               color: Colors.white,
+                               fontWeight: FontWeight.w500,
+                              ),
+                             ),
                   /*
                   callState?.state == "Завершен"
                       ? Text(
@@ -217,14 +260,18 @@ class _DialpadScreenState extends State<DialpadScreen> {
                           backgroundColor: Colors.red,
                           padding: const EdgeInsets.all(20),
                         ),
-                        onPressed: () {
-                          if (_isDialogShowing && mounted) {
-                            _isDialogShowing = false;
-                            setState(() {
-                              _isCallingInProgress = false;
-                            });
-                            widget.sipService
-                                .hangup(); // Отклонить или положить трубку
+             onPressed: () {
+                    if (_isDialogShowing && mounted) {
+                         _isDialogShowing = false;
+                        //  Сбрасываем таймер со звонком
+                            _callTimer?.cancel();
+                            _callTimer = null;
+                            _secondsNotifier.value = 0;
+                             setState(() {
+                               _isCallingInProgress = false;
+                              });
+                             widget.sipService
+                                  .hangup(); // Отклонить или положить трубку
                             Navigator.of(dialogContext).pop();
                           }
                         },
@@ -256,10 +303,10 @@ class _DialpadScreenState extends State<DialpadScreen> {
           },
         );
       },
-    ).then((_) {
-      // СТРАХОВКА: если окно закрылось любым другим образом, сбрасываем флаг
-      _isDialogShowing = false;
-    });
+                  ).then((_) {
+             // СТРАХОВКА: если окно закрылось любым другим образом, сбрасываем флаг
+            _isDialogShowing = false;
+        });
   }
 
   void _pressKey(String value) {

@@ -151,8 +151,7 @@ void dartOnCallState(int callId, ffi.Pointer<pjsip_rx_data> rdata) {
         );
       _activeCallId = callId;
     } else if (state == pjsip_inv_state.PJSIP_INV_STATE_CALLING ||
-        state == pjsip_inv_state.PJSIP_INV_STATE_EARLY ||
-        state == pjsip_inv_state.PJSIP_INV_STATE_CONNECTING) {
+        state == pjsip_inv_state.PJSIP_INV_STATE_EARLY) {
         _emitCallState(
          SipCallState(
            state: "Вызываю...",
@@ -162,7 +161,8 @@ void dartOnCallState(int callId, ffi.Pointer<pjsip_rx_data> rdata) {
             ),
        );
       _activeCallId = callId;
-    } else if (state.value == pjsip_inv_state.PJSIP_INV_STATE_CONFIRMED) {
+    } else if (state == pjsip_inv_state.PJSIP_INV_STATE_CONNECTING ||
+        state.value == pjsip_inv_state.PJSIP_INV_STATE_CONFIRMED) {
         _emitCallState(
          SipCallState(
            state: "Разговор",
