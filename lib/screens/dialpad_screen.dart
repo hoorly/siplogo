@@ -125,9 +125,9 @@ class _DialpadScreenState extends State<DialpadScreen> {
             // Определяем заголовок
             String displayTitle;
             if (callState != null && callState.remoteNumber.isNotEmpty) {
-              displayTitle = formatPhoneNumber(callState.remoteNumber);
+              displayTitle = formatDisplayNumber(callState.remoteNumber);
             } else if (_inputNumber.isNotEmpty) {
-              displayTitle = formatPhoneNumber(_inputNumber);
+              displayTitle = formatDisplayNumber(_inputNumber);
             } else {
               displayTitle = isIncoming ? "Входящий вызов" : "Разговор";
             }
