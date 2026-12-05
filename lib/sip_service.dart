@@ -123,22 +123,22 @@ class SipCallState {
   String get reasonFor {
     return _reasonFor(this.lastStatusCode);
   }
+}
 
-  String formatDuration(Duration d, {bool includeMilliseconds = false}) {
-    if (d.inSeconds == 0 && !includeMilliseconds) return "00:00";
-    final m = d.inMinutes.remainder(60);
-    final s = d.inSeconds.remainder(60);
-    final sb = StringBuffer()
-      ..write(m.toString().padLeft(2, '0'))
-      ..write(':')
-      ..write(s.toString().padLeft(2, '0'));
-    if (includeMilliseconds) {
-      final ms = d.inMilliseconds.remainder(1000);
-      sb.write('.');
-      sb.write(ms.toString().padLeft(3, '0'));
-    }
-    return sb.toString();
+String formatDuration(Duration d, {bool includeMilliseconds = false}) {
+  if (d.inSeconds == 0 && !includeMilliseconds) return "00:00";
+  final m = d.inMinutes.remainder(60);
+  final s = d.inSeconds.remainder(60);
+  final sb = StringBuffer()
+    ..write(m.toString().padLeft(2, '0'))
+    ..write(':')
+    ..write(s.toString().padLeft(2, '0'));
+  if (includeMilliseconds) {
+    final ms = d.inMilliseconds.remainder(1000);
+    sb.write('.');
+    sb.write(ms.toString().padLeft(3, '0'));
   }
+  return sb.toString();
 }
 
 // pj_str_t -> Dart String
