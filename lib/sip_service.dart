@@ -23,11 +23,231 @@ final StreamController<SipCallState> _callStateStream =
 Stream<SipCallState> get sipCallStateStream => _callStateStream.stream;
 
 // Актуальное состояние звонка
-SipCallState _lastCallState = SipCallState(state: 'Завершен');
+SipCallState _lastCallState = SipCallState(callId: -1, isValid: false);
 SipCallState get currentCallState => _lastCallState;
 void _emitCallState(SipCallState newState) {
   _lastCallState = newState;
   _callStateStream.add(newState);
+}
+
+class SipCallState {
+  final int callId;
+  final String state;
+  // Текст как "Разговор" (_stateLabel(r.state, isIncoming))
+  final int stateCode;
+  // Статус звонка кодом {1..6}
+  final bool isIncoming;
+  final String remoteNumber;
+  final String remoteName;
+  final int lastStatusCode;
+  // pjsip_status_code SIP status code
+  final String lastStatusText;
+  final bool hasAudio;
+  final bool hasVideo;
+  final Duration connectDuration;
+  final Duration totalDuration;
+  final bool isValid;
+
+  SipCallState({
+    required this.callId,
+    required this.isValid,
+    this.state = 'Завершен',
+    this.stateCode = 0,
+    this.isIncoming = false,
+    this.remoteNumber = '',
+    this.remoteName = '',
+    this.lastStatusCode = 0,
+    this.lastStatusText = '',
+    this.hasAudio = false,
+    this.hasVideo = false,
+    this.connectDuration = Duration.zero,
+    this.totalDuration = Duration.zero,
+  });
+
+  static SipCallState invalid(int callId) =>
+      SipCallState(callId: callId, isValid: false);
+
+  SipCallState copyWith({
+    int? callId,
+    String? state,
+    int? stateCode,
+    bool? isIncoming,
+    String? remoteNumber,
+    String? remoteName,
+    int? lastStatusCode,
+    String? lastStatusText,
+    bool? hasAudio,
+    bool? hasVideo,
+    Duration? connectDuration,
+    Duration? totalDuration,
+    bool? isValid,
+  }) {
+    return SipCallState(
+      callId: callId ?? this.callId,
+      state: state ?? this.state,
+      stateCode: stateCode ?? this.stateCode,
+      isIncoming: isIncoming ?? this.isIncoming,
+      remoteNumber: remoteNumber ?? this.remoteNumber,
+      remoteName: remoteName ?? this.remoteName,
+      lastStatusCode: lastStatusCode ?? this.lastStatusCode,
+      lastStatusText: lastStatusText ?? this.lastStatusText,
+      hasAudio: hasAudio ?? this.hasAudio,
+      hasVideo: hasVideo ?? this.hasVideo,
+      connectDuration: connectDuration ?? this.connectDuration,
+      totalDuration: totalDuration ?? this.totalDuration,
+      isValid: isValid ?? this.isValid,
+    );
+  }
+
+  bool get isEstablished =>
+      stateCode == pjsip_inv_state.PJSIP_INV_STATE_CONFIRMED.value;
+
+  bool get isDisconnected =>
+      stateCode == pjsip_inv_state.PJSIP_INV_STATE_DISCONNECTED.value;
+
+  bool get isRinging =>
+      stateCode == pjsip_inv_state.PJSIP_INV_STATE_INCOMING.value;
+
+  bool get isPending => isValid && !isDisconnected && !isEstablished;
+
+  bool get isOngoing => hasAudio || hasVideo || isEstablished;
+
+  String get remoteDisplay {
+    final n = remoteNumber.trim();
+    final name = remoteName.trim();
+    if (name.isNotEmpty) return name;
+    if (n.isNotEmpty) return n;
+    return 'Неизвестный номер';
+  }
+
+  String get reasonFor {
+    return _reasonFor(this.lastStatusCode);
+  }
+
+  String formatDuration(Duration d, {bool includeMilliseconds = false}) {
+    if (d.inSeconds == 0 && !includeMilliseconds) return "00:00";
+    final m = d.inMinutes.remainder(60);
+    final s = d.inSeconds.remainder(60);
+    final sb = StringBuffer()
+      ..write(m.toString().padLeft(2, '0'))
+      ..write(':')
+      ..write(s.toString().padLeft(2, '0'));
+    if (includeMilliseconds) {
+      final ms = d.inMilliseconds.remainder(1000);
+      sb.write('.');
+      sb.write(ms.toString().padLeft(3, '0'));
+    }
+    return sb.toString();
+  }
+}
+
+// pj_str_t -> Dart String
+String _pjStr(pj_str_t s) {
+  if (s.ptr$1 == ffi.nullptr || s.slen <= 0) return '';
+  return s.ptr$1.cast<Utf8>().toDartString(length: s.slen);
+}
+
+// Извлечение номера из "sip:номер@сервер"
+String _extractNumber(String uri) {
+  final match = RegExp(r'sip:(.*?)@').firstMatch(uri);
+  return match?.group(1) ?? uri;
+}
+
+// Состояние звонка строкой
+String _stateLabel(pjsip_inv_state state, bool isIncoming) {
+  switch (state) {
+    case pjsip_inv_state.PJSIP_INV_STATE_INCOMING:
+      return "Входящий вызов...";
+    case pjsip_inv_state.PJSIP_INV_STATE_EARLY:
+      return isIncoming ? "Входящий вызов..." : "Вызываю...";
+    case pjsip_inv_state.PJSIP_INV_STATE_CALLING:
+      return "Вызываю...";
+    case pjsip_inv_state.PJSIP_INV_STATE_CONNECTING:
+    case pjsip_inv_state.PJSIP_INV_STATE_CONFIRMED:
+      return "Разговор";
+    default:
+      return "Завершен";
+  }
+}
+
+// Sip status code to reason string
+String _reasonFor(int code) {
+  switch (code) {
+    case 401:
+    case 403:
+      return "Ошибка авторизации (Запрещено АТС)";
+    case 404:
+      return "Неверный номер (Не существует)";
+    case 408:
+      return "Тайм-аут (Абонент не ответил)";
+    case 480:
+      return "Абонент временно недоступен";
+    case 486:
+    case 600:
+      return "Линия занята";
+    case 487:
+      return "Вызов отменен";
+    case 603:
+      return "Звонок отклонен абонентом";
+    default:
+      if (code >= 400 && code < 500) return "Ошибка вызова ($code)";
+      if (code >= 500) return "Ошибка сервера АТС ($code)";
+      return "Завершен";
+  }
+}
+
+// читает pjsua_call_get_info и отдаёт Dart SipCallState
+SipCallState callInfoOf(int callId) {
+  final info = calloc<pjsua_call_info>();
+  if (_pjsipGlobal.pjsua_call_get_info(callId, info) != 0) {
+    calloc.free(info);
+    return SipCallState.invalid(callId);
+  }
+
+  final r = info.ref;
+  // role: PJSIP_ROLE_UAS (1) — входящий звонок, PJSIP_ROLE_UAC (0) — исходящий
+  final bool isIncoming = r.role == pjsip_role_e.PJSIP_ROLE_UAS;
+  // Получаем текущее состояние звонка (enum pjsip_inv_state)
+  final int stateValue = r.state.value;
+
+  bool hasAudio = false;
+  bool hasVideo = false;
+  for (int i = 0; i < r.media_cnt; i++) {
+    final m = r.media[i];
+    if (m.status != pjsua_call_media_status.PJSUA_CALL_MEDIA_ACTIVE) continue;
+    if (m.type == pjmedia_type.PJMEDIA_TYPE_AUDIO) hasAudio = true;
+    if (m.type == pjmedia_type.PJMEDIA_TYPE_VIDEO) hasVideo = true;
+  }
+
+  final remoteNumber = _extractNumber(_pjStr(r.remote_info));
+  final remoteName = _pjStr(r.remote_contact);
+  final lastStatusText = _pjStr(r.last_status_text);
+  final connectDuration = Duration(
+    seconds: r.connect_duration.sec,
+    milliseconds: r.connect_duration.msec,
+  );
+  final totalDuration = Duration(
+    seconds: r.total_duration.sec,
+    milliseconds: r.total_duration.msec,
+  );
+
+  calloc.free(info);
+
+  return SipCallState(
+    callId: r.id,
+    isValid: true,
+    state: _stateLabel(r.state, isIncoming),
+    stateCode: stateValue,
+    isIncoming: isIncoming,
+    remoteNumber: remoteNumber,
+    remoteName: remoteName,
+    lastStatusCode: r.last_statusAsInt,
+    lastStatusText: lastStatusText,
+    hasAudio: hasAudio,
+    hasVideo: hasVideo,
+    connectDuration: connectDuration,
+    totalDuration: totalDuration,
+  );
 }
 
 // ГЛОБАЛЬНЫЙ КОЛБЭК ДЛЯ КОММУТАЦИИ ЗВУКА В РАЗГОВОРЕ
@@ -94,15 +314,8 @@ void dartOnCallMediaState(int callId) {
         }
         // Состояние для кнопки видео
         if (_lastCallState.state == "Разговор" &&
-            _lastCallState.isVideoEnabled != hasActiveVideo) {
-          _emitCallState(
-            SipCallState(
-              state: _lastCallState.state,
-              statusCode: _lastCallState.statusCode,
-              remoteNumber: _lastCallState.remoteNumber,
-              isVideoEnabled: hasActiveVideo,
-            ),
-          );
+            _lastCallState.hasVideo != hasActiveVideo) {
+          _emitCallState(_lastCallState.copyWith(hasVideo: hasActiveVideo));
         }
       } else {
         print(
@@ -141,46 +354,18 @@ void dartOnCallState(int callId, ffi.Pointer<pjsip_rx_data> rdata) {
 
     if (state == pjsip_inv_state.PJSIP_INV_STATE_INCOMING ||
         (state == pjsip_inv_state.PJSIP_INV_STATE_EARLY && isIncomingCall)) {
-      _emitCallState(
-        SipCallState(
-          state: "Входящий вызов...",
-          statusCode: state.value,
-          remoteNumber: _lastCallState.remoteNumber,
-          isVideoEnabled: _lastCallState.isVideoEnabled,
-        ),
-      );
+      _emitCallState(callInfoOf(callId).copyWith(state: "Входящий вызов..."));
       _activeCallId = callId;
     } else if (state == pjsip_inv_state.PJSIP_INV_STATE_CALLING ||
         state == pjsip_inv_state.PJSIP_INV_STATE_EARLY) {
-      _emitCallState(
-        SipCallState(
-          state: "Вызываю...",
-          statusCode: state.value,
-          remoteNumber: _lastCallState.remoteNumber,
-          isVideoEnabled: _lastCallState.isVideoEnabled,
-        ),
-      );
+      _emitCallState(callInfoOf(callId).copyWith(state: "Вызываю..."));
       _activeCallId = callId;
     } else if (state == pjsip_inv_state.PJSIP_INV_STATE_CONNECTING ||
         state == pjsip_inv_state.PJSIP_INV_STATE_CONFIRMED) {
-      _emitCallState(
-        SipCallState(
-          state: "Разговор",
-          statusCode: state.value,
-          remoteNumber: _lastCallState.remoteNumber,
-          isVideoEnabled: _lastCallState.isVideoEnabled,
-        ),
-      );
+      _emitCallState(callInfoOf(callId).copyWith(state: "Разговор"));
       _activeCallId = callId;
     } else if (state == pjsip_inv_state.PJSIP_INV_STATE_DISCONNECTED) {
-      _emitCallState(
-        SipCallState(
-          state: "Завершен",
-          statusCode: state.value,
-          remoteNumber: _lastCallState.remoteNumber,
-          isVideoEnabled: _lastCallState.isVideoEnabled,
-        ),
-      );
+      _emitCallState(callInfoOf(callId).copyWith(state: "Завершен"));
       _activeCallId = -1; // Сбрасываем ID
     }
   } else {
@@ -189,11 +374,7 @@ void dartOnCallState(int callId, ffi.Pointer<pjsip_rx_data> rdata) {
       "[⚠️ PJSIP Call] Не удалось получить инфо для ID: $callId. Вероятно, вызов завершен АТС.",
     );
     _emitCallState(
-      SipCallState(
-        state: "Завершен",
-        remoteNumber: _lastCallState.remoteNumber,
-        isVideoEnabled: _lastCallState.isVideoEnabled,
-      ),
+      SipCallState(callId: callId, isValid: false, state: "Завершен"),
     );
     _activeCallId = -1;
   }
@@ -281,54 +462,7 @@ void dartOnIncomingCall(
   }
 
   // Отправляем событие во Flutter UI, чтобы вывелась карточка вызова
-  _emitCallState(
-    SipCallState(
-      state: "Входящий вызов...",
-      statusCode: 180,
-      remoteNumber: caller,
-      isVideoEnabled: false,
-    ),
-  );
-}
-
-class SipCallState {
-  final String state; // "Вызываю...", "Разговор", "Завершен" и т.д.
-  final int statusCode; // SIP-код (например: 200, 486, 404, 603)
-  final String remoteNumber; // Номер собеседника
-  final bool isVideoEnabled; // Тумлер для видео
-
-  SipCallState({
-    required this.state,
-    this.statusCode = 0,
-    this.remoteNumber = '',
-    this.isVideoEnabled = false,
-  });
-
-  String getReason() {
-    switch (statusCode) {
-      case 401:
-      case 403:
-        return "Ошибка авторизации (Запрещено АТС)";
-      case 404:
-        return "Неверный номер (Не существует)";
-      case 408:
-        return "Тайм-аут (Абонент не ответил)";
-      case 480:
-        return "Абонент временно недоступен";
-      case 486:
-      case 600:
-        return "Линия занята";
-      case 487:
-        return "Вызов отменен";
-      case 603:
-        return "Звонок отклонен абонентом";
-      default:
-        if (statusCode >= 400 && statusCode < 500)
-          return "Ошибка вызова ($statusCode)";
-        if (statusCode >= 500) return "Ошибка сервера АТС ($statusCode)";
-        return "Завершен";
-    }
-  }
+  _emitCallState(callInfoOf(callId).copyWith(state: "Входящий вызов..."));
 }
 
 class SipService {
@@ -648,8 +782,11 @@ class SipService {
       print("[📞 PJSIP] Инициируем вызов на: $targetUri ...");
       _emitCallState(
         SipCallState(
+          callId: -1,
+          isValid: true,
           state: "Вызываю...",
-          statusCode: 180,
+          stateCode: 1,
+          lastStatusCode: 180,
           remoteNumber: number,
         ),
       ); // Сразу выставляем статус старта
@@ -737,7 +874,7 @@ class SipService {
       }
     }
     _activeCallId = -1;
-    _emitCallState(SipCallState(state: "Завершен"));
+    _emitCallState(SipCallState(callId: -1, isValid: false, state: "Завершен"));
   }
 
   // ДОБАВЛЯЕМ МЕТОД ДЛЯ ПРИНЯТИЯ ВХОДЯЩЕГО ЗВОНКА
@@ -768,12 +905,7 @@ class SipService {
     if (status == 0) {
       print("[✅ PJSIP] Звонок принят (200 OK)");
       _emitCallState(
-        SipCallState(
-          state: "Разговор",
-          statusCode: 200,
-          remoteNumber: _lastCallState.remoteNumber,
-          isVideoEnabled: false,
-        ),
+        callInfoOf(_activeCallId).copyWith(state: "Разговор", hasVideo: withVideo),
       );
     } else {
       print("[❌ PJSIP] Ошибка поднятия трубки. Код: $status");
@@ -797,14 +929,7 @@ class SipService {
     if (status == 0) {
       // Включаем видос, если собеседник отклонит видео,
       // dartOnCallMediaState сам вернет флаг в false.
-      _emitCallState(
-        SipCallState(
-          state: _lastCallState.state,
-          statusCode: _lastCallState.statusCode,
-          remoteNumber: _lastCallState.remoteNumber,
-          isVideoEnabled: enable,
-        ),
-      );
+      _emitCallState(callInfoOf(_activeCallId).copyWith(hasVideo: enable));
     } else {
       print("[❌ PJSIP] Не удалось изменить видеопоток, код: $status");
     }

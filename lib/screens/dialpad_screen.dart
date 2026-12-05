@@ -218,7 +218,7 @@ class _DialpadScreenState extends State<DialpadScreen> {
                       if (stateText == "Разговор") ...[
                         IconButton(
                           icon: Icon(
-                            (callState?.isVideoEnabled ?? false)
+                            (callState?.hasVideo ?? false)
                                 ? Icons.videocam
                                 : Icons.videocam_off,
                             size: 32,
@@ -226,14 +226,14 @@ class _DialpadScreenState extends State<DialpadScreen> {
                           color: Colors.white,
                           style: IconButton.styleFrom(
                             backgroundColor:
-                                (callState?.isVideoEnabled ?? false)
+                                (callState?.hasVideo ?? false)
                                 ? Colors.blueAccent
                                 : Colors.white24,
                             padding: const EdgeInsets.all(20),
                           ),
                           onPressed: () {
                             final currentVid =
-                                callState?.isVideoEnabled ?? false;
+                                callState?.hasVideo ?? false;
                             widget.sipService.toggleVideo(!currentVid);
                           },
                         ),
