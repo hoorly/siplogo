@@ -13,10 +13,13 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final SipService _sipService = SipService();
-  StreamSubscription<int>? _statusSubscription;
+   final SipService _sipService = SipService();
+   StreamSubscription<int>? _statusSubscription;
 
-  // Контроллеры полей ввода
+   // показывает спиннер и блокирует повторный тап
+   bool _isConnecting = false;
+
+   // Контроллеры полей ввода
   final TextEditingController _serverController = TextEditingController(text: "192.168.1.100");
   final TextEditingController _userController = TextEditingController(text: "test");
   final TextEditingController _passwordController = TextEditingController(text: "test");
@@ -40,20 +43,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
       print("Ошибка старта PJSIP: $e");
     }
     // Подписываемся на стрим статуса, чтобы поймать успешный вход
-    _statusSubscription = sipRegistrationStatus.listen((status) {
-      final account = _sipService.account;
-      if (account['status_code'] == "200") {
-        // Переходим на экран номеронабирателя БЕЗ возможности вернуться назад
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) => DialpadScreen(
-              sipService: _sipService,
+     _statusSubscription = sipRegistrationStatus.listen((status) {
+       // Любое событие от сервера (успех, ошибка, -1) завершает "подключение"
+       if (_isConnecting) {
+          setState(() => _isConnecting = false);
+        }
+       final account = _sipService.account;
+       if (account['status_code'] == "200") {
+          // Переходим на экран номеронабирателя БЕЗ возможности вернуться назад
+         Navigator.pushReplacement(
+           context,
+           MaterialPageRoute(
+             builder: (context) => DialpadScreen(
+               sipService: _sipService,
+              ),
             ),
-          ),
-        );
-      }
-    });
+          );
+        }
+      });
     // Загружаем сохраненные настройки при старте экрана
     _loadSavedSettings();
   }
@@ -87,9 +94,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  void _onConnectPressed() {
-    // Сначала сохраняем введенные данные в быстрые настройки
-    _saveSettings();
+   void _onConnectPressed() {
+      // Блокируем повторный запуск регистрации, пока идёт предыдущая
+      if (_isConnecting) {
+       return;
+      }
+      setState(() => _isConnecting = true);
+      // Сначала сохраняем введенные данные в быстрые настройки
+      _saveSettings();
     // Вызываем метод регистрации из нашего сервиса
     _sipService.registerAccount(
       _serverController.text.trim(),
@@ -143,24 +155,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: _getStatusColor(statusText)),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CircleAvatar(
-                            radius: 6,
-                            backgroundColor: _getStatusColor(statusText),
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            'Статус: $statusText',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: _getStatusColor(statusText),
-                            ),
-                          ),
-                        ],
-                      ),
+                       child: Row(
+                         mainAxisAlignment: MainAxisAlignment.center,
+                         children: [
+                            // на подключение добавляем спиннер
+                           _isConnecting
+                             ? const SizedBox(
+                                height: 14,
+                                width: 14,
+                                child: CircularProgressIndicator(strokeWidth: 2.5),
+                               )
+                             : CircleAvatar(
+                               radius: 6,
+                               backgroundColor: _getStatusColor(statusText),
+                              ),
+                           const SizedBox(width: 10),
+                           Text(
+                              _isConnecting ? 'Подключение…' : 'Статус: $statusText',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: _getStatusColor(statusText),
+                               ),
+                              ),
+                           ],
+                         ),
                     );
                   },
                 ),
@@ -198,20 +217,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 24),
           
                 ElevatedButton(
-                  onPressed: _onConnectPressed,
+                   // блокируем повторный тап, пока идёт подключение
+                  onPressed: _isConnecting ? null : _onConnectPressed,
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     backgroundColor: Colors.indigo,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
+                       ),
                     ),
-                  ),
                   child: const Text(
-                    'Подключиться',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                ),
+                         'Подключиться',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                 ),
               ],
             ),
           ),
