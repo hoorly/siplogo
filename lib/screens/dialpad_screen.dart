@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:siplogo/screens/call_screen.dart';
 import 'package:siplogo/screens/register_screen.dart';
 import 'package:siplogo/sip_service.dart';
 import 'package:siplogo/utils/phone_number_manager.dart';
@@ -19,42 +20,30 @@ class _DialpadScreenState extends State<DialpadScreen> {
   String _inputNumber = "";
   late Map<String, String> account;
   StreamSubscription<SipCallState>? _callStatusSubscription;
-  // ДОБАВЛЯЕМ ФЛАГ, ЧТОБЫ ОКНО НЕ ОТКРЫВАЛОСЬ ДВАЖДЫ
-  bool _isDialogShowing = false;
   // ДОБАВЛЯЕМ FOCUS NODE ДЛЯ КЛАВИАТУРЫ
   final FocusNode _focusNode = FocusNode();
   // ДОБАВЛЯЕМ ФЛАГ БЛОКИРОВКИ ПОВТОРНЫХ ЗВОНКОВ
   bool _isCallingInProgress = false;
-  // Таймер для отсчета времени разговора
-  Timer? _callTimer;
-  final ValueNotifier<int> _secondsNotifier = ValueNotifier<int>(0);
 
   @override
   void initState() {
     super.initState();
     account = widget.sipService.account;
-    if (currentCallState.state == "Входящий вызов...") {
+    // Если экран диалпада открыт, пока звонок ещё идёт,
+    // сразу показываем общий экран звонка
+    if (currentCallState.state != "Завершен") {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _showCallDialog(context);
+        if (mounted) showCallScreen(context, widget.sipService);
       });
     }
-    // СЛУШАЕМ СТАТУС ЗВОНКА и управляем окном/таймером в едином обработчике
+    // СЛУШАЕМ СТАТУС ЗВОНКА: входящие вызовы открывают экран звонка,
+    // а статус "Завершен" снимает блокировку повторного звонка
     _callStatusSubscription = sipCallStateStream.listen((s) {
       if (!mounted) return;
-      switch (s.state) {
-        case var st when st == "Вызываю..." || st == "Входящий вызов...":
-          _showCallDialog(context);
-        case "Разговор":
-          _secondsNotifier.value = 0;
-          _callTimer?.cancel();
-          _callTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-            _secondsNotifier.value += 1;
-          });
-        case "Завершен":
-          _callTimer?.cancel();
-          _callTimer = null;
-          _secondsNotifier.value = 0;
-          setState(() => _isCallingInProgress = false);
+      if (s.state == "Вызываю..." || s.state == "Входящий вызов...") {
+        showCallScreen(context, widget.sipService);
+      } else if (s.state == "Завершен") {
+        setState(() => _isCallingInProgress = false);
       }
     });
     // Запрашиваем фокус сразу после отрисовки первого кадра
@@ -65,18 +54,9 @@ class _DialpadScreenState extends State<DialpadScreen> {
 
   @override
   void dispose() {
-    _callTimer?.cancel();
-    _secondsNotifier.dispose();
     _callStatusSubscription?.cancel();
     _focusNode.dispose();
     super.dispose();
-  }
-
-  // Вспомогальная функция для отрисовки строки таймера
-  String _formatDuration(int seconds) {
-    final mm = (seconds ~/ 60).toString().padLeft(2, "0");
-    final ss = (seconds % 60).toString().padLeft(2, "0");
-    return "$mm:$ss";
   }
 
   void _handleKeyEvent(KeyEvent event) {
@@ -98,200 +78,6 @@ class _DialpadScreenState extends State<DialpadScreen> {
     }
   }
 
-  // ФУНКЦИЯ ОТОБРАЖЕНИЯ ОКНА АКТИВНОГО ВЫЗОВА
-  void _showCallDialog(BuildContext context) {
-    if (_isDialogShowing) {
-      return; // Не открываем повторно
-    }
-    // Выставляем флаг, что окно открыто
-    _isDialogShowing = true;
-    showModalBottomSheet(
-      context: context,
-      isDismissible: false, // Пользователь не может закрыть окно свайпом, только кнопкой сброса
-      enableDrag: false,
-      backgroundColor: Colors.indigo.shade900,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (BuildContext dialogContext) {
-        // dialogContext чтобы не путаться
-        return StreamBuilder<SipCallState>(
-          stream: sipCallStateStream,
-          initialData: currentCallState,
-          builder: (context, snapshot) {
-            final callState = snapshot.data;
-            final stateText = callState?.state ?? "Завершен";
-            final bool isIncoming = stateText == "Входящий вызов...";
-            // Определяем заголовок
-            String displayTitle;
-            if (callState != null && callState.remoteNumber.isNotEmpty) {
-              displayTitle = formatDisplayNumber(callState.remoteNumber);
-            } else if (_inputNumber.isNotEmpty) {
-              displayTitle = formatDisplayNumber(_inputNumber);
-            } else {
-              displayTitle = isIncoming ? "Входящий вызов" : "Разговор";
-            }
-
-            // Если звонок завершился на стороне АТС/собеседника — автоматически закрываем окно
-            if (stateText == "Завершен") {
-              // Используем Future.microtask вместо addPostFrameCallback.
-              // Это гарантирует выполнение pop() сразу после завершения текущего цикла сборки виджета.
-              Future.microtask(() async {
-                // Для надежности используем Navigator.pop с контекстом диалога,
-                // проверяя, что он еще активен в дереве виджетов.
-                if (dialogContext.mounted && _isDialogShowing) {
-                  // Даем пользователю время прочитать результат звонка
-                  await Future.delayed(const Duration(seconds: 1));
-                  _isDialogShowing = false;
-                  Navigator.of(dialogContext).pop();
-                }
-              });
-              /*
-              if (_isDialogShowing && mounted) {
-                _isDialogShowing = false; // Сбрасываем флаг
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  // Закрываем окно, используя правильный контекст диалога
-                  if (Navigator.canPop(dialogContext)) {
-                    Navigator.of(dialogContext).pop();
-                  }
-                });
-              }
-              */
-            }
-
-            return Container(
-              padding: const EdgeInsets.all(32),
-              height: 320,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    displayTitle,
-                    style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  stateText == "Разговор"
-                      ? ValueListenableBuilder<int>(
-                          valueListenable: _secondsNotifier,
-                          builder: (context, sec, _) => Text(
-                            _formatDuration(sec),
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: Colors.indigo.shade100,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        )
-                      : Text(
-                          stateText,
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                  /*
-                  callState?.state == "Завершен"
-                      ? Text(
-                          callState?.getReason() ?? '',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: (callState?.statusCode ?? 0) >= 400
-                                ? Colors.red.shade300
-                                : Colors.indigo.shade100,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        )
-                      : SizedBox(),
-
-                  */
-                  const SizedBox(height: 40),
-                  // РЯД С КНОПКАМИ УПРАВЛЕНИЯ ЗВOНКОМ
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // КНОПКА ВКЛ/ВЫКЛ ВИДЕО
-                      if (stateText == "Разговор") ...[
-                        IconButton(
-                          icon: Icon(
-                            (callState?.hasVideo ?? false)
-                                ? Icons.videocam
-                                : Icons.videocam_off,
-                            size: 32,
-                          ),
-                          color: Colors.white,
-                          style: IconButton.styleFrom(
-                            backgroundColor:
-                                (callState?.hasVideo ?? false)
-                                ? Colors.blueAccent
-                                : Colors.white24,
-                            padding: const EdgeInsets.all(20),
-                          ),
-                          onPressed: () {
-                            final currentVid =
-                                callState?.hasVideo ?? false;
-                            widget.sipService.toggleVideo(!currentVid);
-                          },
-                        ),
-                        const SizedBox(width: 32),
-                      ],
-                      // КНОПКА СБРОСА (Отображается ВСЕГДА)
-                      IconButton(
-                        icon: const Icon(Icons.call_end, size: 36),
-                        color: Colors.white,
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.red,
-                          padding: const EdgeInsets.all(20),
-                        ),
-                        onPressed: () {
-                          if (_isDialogShowing && mounted) {
-                            _isDialogShowing = false;
-                            setState(() {
-                              _isCallingInProgress = false;
-                            });
-                            widget.sipService
-                                .hangup(); // Отклонить или положить трубку
-                            Navigator.of(dialogContext).pop();
-                          }
-                        },
-                      ),
-                      // КНОПКА ОТВЕТА (Появляется ТОЛЬКО при входящем звонке)
-                      if (isIncoming) ...[
-                        const SizedBox(width: 40),
-                        IconButton(
-                          icon: const Icon(Icons.call, size: 36),
-                          color: Colors.white,
-                          style: IconButton.styleFrom(
-                            backgroundColor: Colors.green,
-                            padding: const EdgeInsets.all(20),
-                          ),
-                          onPressed: () {
-                            if (mounted) {
-                              // Поднять трубку (видео по умолчанию погашено)
-                              widget.sipService.answer(withVideo: false);
-                              // Окно НЕ закрываем, так как статус сменится на "Разговор"
-                            }
-                          },
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    ).then((_) {
-      // СТРАХОВКА: если окно закрылось любым другим образом, сбрасываем флаг
-      _isDialogShowing = false;
-    });
-  }
-
   void _pressKey(String value) {
     setState(() {
       _inputNumber += value;
@@ -307,14 +93,13 @@ class _DialpadScreenState extends State<DialpadScreen> {
   }
 
   void _handleCall() {
-    if (_isCallingInProgress ||
-        _inputNumber.isEmpty ||
-        account['server'] == null) {
+    if (_isCallingInProgress || _inputNumber.isEmpty) {
       return;
     }
     setState(() {
       _isCallingInProgress = true;
     });
+    // Экран звонка откроется автоматически по первому событию статус-стрима
     widget.sipService.makeCall(_inputNumber, account['server']!);
   }
 

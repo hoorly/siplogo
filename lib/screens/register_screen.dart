@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:siplogo/screens/dialpad_screen.dart';
+import 'package:siplogo/screens/contacts_screen.dart';
 import 'package:siplogo/sip_service.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -50,12 +50,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
         }
        final account = _sipService.account;
        if (account['status_code'] == "200") {
-          // Переходим на экран номеронабирателя БЕЗ возможности вернуться назад
-         Navigator.pushReplacement(
-           context,
-           MaterialPageRoute(
-             builder: (context) => DialpadScreen(
-               sipService: _sipService,
+           // Переходим на экран контактов БЕЗ возможности вернуться назад
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ContactsScreen(
+                sipService: _sipService,
               ),
             ),
           );
