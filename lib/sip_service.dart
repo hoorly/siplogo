@@ -760,6 +760,15 @@ class SipService {
       );
       return;
     }
+    if (number.isEmpty || server.isEmpty){
+      print(
+        "[❌] Ошибка: Невозможно совершить звонок, Строка сервера или номера пуста.",
+      );
+      _emitCallState(
+        SipCallState(callId: -1, isValid: false, state: "Завершен"),
+      );
+      return;
+    }
     // Создаем трекер для очистки
     final List<ffi.Pointer> stringsTracker = [];
     try {
@@ -776,8 +785,7 @@ class SipService {
       // Из-за m=text 4002 RTP/AVP 100 98
       // для ДСИ валится звонок с ошибкой 486 Busy here
       callSetting.ref.aud_cnt = 1;
-      callSetting.ref.vid_cnt =
-          0; // По умолчанию, стартуем без видео, re-INVITE в помощь
+      callSetting.ref.vid_cnt = 0; // По умолчанию, стартуем без видео, re-INVITE в помощь
 
       // Поле txt_cnt отвечает за Real-Time Text. Выставляем в 0.
       callSetting.ref.txt_cnt = 0;
