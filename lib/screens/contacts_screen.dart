@@ -177,6 +177,10 @@ class _ContactsScreenState extends State<ContactsScreen> {
   }
 
   void _handleCall(Contact contact) {
+    // Звонок уже идёт — экран звонка открыт, повторно не звоним
+    if (isCallScreenOpen) {
+      return;
+    }
     final account = widget.sipService.account;
     if (account['server'] == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -270,13 +274,13 @@ class _ContactsScreenState extends State<ContactsScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : (_contacts.isEmpty
-              ? _buildEmptyState()
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  itemCount: _contacts.length,
-                  itemBuilder: (context, index) =>
-                      _buildContactTile(_contacts[index]),
-                )),
+                ? _buildEmptyState()
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    itemCount: _contacts.length,
+                    itemBuilder: (context, index) =>
+                        _buildContactTile(_contacts[index]),
+                  )),
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddContactDialog,
         child: const Icon(Icons.add),

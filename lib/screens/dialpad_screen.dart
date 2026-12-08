@@ -96,6 +96,10 @@ class _DialpadScreenState extends State<DialpadScreen> {
     if (_isCallingInProgress || _inputNumber.isEmpty) {
       return;
     }
+    if (isCallScreenOpen) {
+      // Звонок уже идёт — блок экрана звонка не даст позвонить повторно
+      return;
+    }
     setState(() {
       _isCallingInProgress = true;
     });

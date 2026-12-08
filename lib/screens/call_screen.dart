@@ -10,15 +10,16 @@ bool _isCallScreenOpen = false;
 bool get isCallScreenOpen => _isCallScreenOpen;
 
 // Открыть экран звонка, если он ещё не открыт (в т.ч. из слушателей
-// входящих вызовов на других экранах)
+// входящих вызовов на других экранах).
+// Флаг выставляем СИНХРОННО до push, иначе два события стрима в одном
+// кадре (например из диалпада и контактов) могут открыть экран дважды
 void showCallScreen(BuildContext context, SipService sipService) {
   if (_isCallScreenOpen || !context.mounted) {
     return;
   }
+  _isCallScreenOpen = true;
   Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (context) => CallScreen(sipService: sipService),
-    ),
+    MaterialPageRoute(builder: (context) => CallScreen(sipService: sipService)),
   );
 }
 
@@ -46,25 +47,20 @@ class _CallScreenState extends State<CallScreen> {
   @override
   void initState() {
     super.initState();
-    _isCallScreenOpen = true;
     // СЛУШАЕМ СТАТУС ЗВОНКА и управляем таймером и автозакрытием
     _callStatusSubscription = sipCallStateStream.listen((s) {
       if (!mounted) return;
       switch (s.state) {
         case "Вызываю..." || "Входящий вызов...":
           _isFinishing = false;
-          _callTimer?.cancel();
-          _callTimer = null;
+          _stopCallTimer();
           _secondsNotifier.value = 0;
         case "Разговор":
           _isFinishing = false;
           _secondsNotifier.value = 0;
-          _callTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-            _secondsNotifier.value += 1;
-          });
+          _startCallTimer();
         case "Завершен":
-          _callTimer?.cancel();
-          _callTimer = null;
+          _stopCallTimer();
           _secondsNotifier.value = 0;
           _scheduleAutoClose();
       }
@@ -73,11 +69,30 @@ class _CallScreenState extends State<CallScreen> {
 
   @override
   void dispose() {
+    _disposed = true;
     _isCallScreenOpen = false;
-    _callTimer?.cancel();
+    _stopCallTimer();
     _callStatusSubscription?.cancel();
     _secondsNotifier.dispose();
     super.dispose();
+  }
+
+  // Запускаем таймер разговора; колбэк проверяет live-флаг _disposed,
+  // т.к. тик может прилететь ПОСЛЕ dispose() в уже уничтоженный State.
+  // Раньше это приводило к "ValueNotifier used after disposed".
+  bool _disposed = false;
+
+  void _startCallTimer() {
+    _callTimer?.cancel();
+    _callTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_disposed || !mounted) return;
+      _secondsNotifier.value += 1;
+    });
+  }
+
+  void _stopCallTimer() {
+    _callTimer?.cancel();
+    _callTimer = null;
   }
 
   // Если звонок завершился на стороне АТС/собеседника — автоматически

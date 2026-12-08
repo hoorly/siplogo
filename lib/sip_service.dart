@@ -754,6 +754,10 @@ class SipService {
       print(
         "[❌] Ошибка: Невозможно совершить звонок, аккаунт не зарегистрирован.",
       );
+      // Сообщаем UI о завершении, чтобы экран сбросил блокировку звонка
+      _emitCallState(
+        SipCallState(callId: -1, isValid: false, state: "Завершен"),
+      );
       return;
     }
     // Создаем трекер для очистки
@@ -772,7 +776,8 @@ class SipService {
       // Из-за m=text 4002 RTP/AVP 100 98
       // для ДСИ валится звонок с ошибкой 486 Busy here
       callSetting.ref.aud_cnt = 1;
-      callSetting.ref.vid_cnt = 0; // По умолчанию, стартуем без видео, re-INVITE в помощь
+      callSetting.ref.vid_cnt =
+          0; // По умолчанию, стартуем без видео, re-INVITE в помощь
 
       // Поле txt_cnt отвечает за Real-Time Text. Выставляем в 0.
       callSetting.ref.txt_cnt = 0;
@@ -807,6 +812,11 @@ class SipService {
         );
       } else {
         print("[❌ PJSIP] Ошибка инициализации звонка. Код: $status");
+        // PJSIP не смог начать звонок — сообщаем UI о завершении,
+        // чтобы экраны сбросили блокировку
+        _emitCallState(
+          SipCallState(callId: -1, isValid: false, state: "Завершен"),
+        );
       }
 
       // Чистим память

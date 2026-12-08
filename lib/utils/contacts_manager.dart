@@ -11,8 +11,10 @@ class Contact {
 
   Map<String, String> toJson() => {'name': name, 'number': number};
 
-  factory Contact.fromJson(Map<String, dynamic> json) =>
-      Contact(name: json['name'] as String? ?? '', number: json['number'] as String? ?? '');
+  factory Contact.fromJson(Map<String, dynamic> json) => Contact(
+    name: json['name'] as String? ?? '',
+    number: json['number'] as String? ?? '',
+  );
 }
 
 /// Управляет списком контактов и сохраняет его в памяти устройства.
@@ -47,7 +49,9 @@ class ContactsManager {
       final prefs = await SharedPreferences.getInstance();
       final encoded = jsonEncode(contacts.map((c) => c.toJson()).toList());
       await prefs.setString(_storageKey, encoded);
-      print("[💾 ContactsManager] Список контактов сохранён (${contacts.length}).");
+      print(
+        "[💾 ContactsManager] Список контактов сохранён (${contacts.length}).",
+      );
     } catch (e) {
       print("[❌ ContactsManager] Ошибка сохранения контактов: $e");
     }
@@ -61,8 +65,8 @@ class ContactsManager {
     if (trimmedName.isEmpty || trimmedNumber.isEmpty) {
       return null;
     }
-    // Разрешаем цифры и сервисные символы набора.
-    if (!RegExp(r'^[0-9*#+]+$').hasMatch(trimmedNumber)) {
+    // Разрешаем только цифры и сервисные символы набора
+    if (!RegExp(r'^[0-9*#]+$').hasMatch(trimmedNumber)) {
       return null;
     }
     // Защита от дублирования номеров.
