@@ -226,6 +226,27 @@ class _CallScreenState extends State<CallScreen> {
                           }
                         },
                       ),
+                      // КНОПКА МИКРОФОНА (справа от сброса, всегда видна)
+                      const SizedBox(width: 32),
+                      IconButton(
+                        icon: Icon(
+                          (callState?.isMuted ?? false)
+                              ? Icons.mic_off
+                              : Icons.mic,
+                          size: 32,
+                        ),
+                        color: Colors.white,
+                        style: IconButton.styleFrom(
+                          backgroundColor:
+                              (callState?.isMuted ?? false)
+                              ? Colors.red
+                              : Colors.white24,
+                          padding: const EdgeInsets.all(20),
+                        ),
+                        onPressed: () {
+                          widget.sipService.toggleMute();
+                        },
+                      ),
                       // КНОПКА ОТВЕТА (Появляется ТОЛЬКО при входящем звонке)
                       if (isIncoming && stateText == "Входящий вызов...") ...[
                         const SizedBox(width: 40),
