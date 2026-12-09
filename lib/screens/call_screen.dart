@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:siplogo/sip_service.dart';
 import 'package:siplogo/utils/phone_number_manager.dart';
+import 'package:siplogo/utils/ringtone_player.dart';
 
 // Глобальный флаг, чтобы экран звонка открывался только один раз
 // независимо от того, с какого экрана (диалпад или контакты) позвонили
@@ -43,10 +44,14 @@ class _CallScreenState extends State<CallScreen> {
   final ValueNotifier<int> _secondsNotifier = ValueNotifier<int>(0);
   // Флаг, что звонок завершился и экран закроется через секунду
   bool _isFinishing = false;
+  final RingtonePlayer _ringtone = RingtonePlayer();
 
   @override
   void initState() {
     super.initState();
+    if (currentCallState.state == "Входящий вызов...") {
+      _ringtone.start();
+    }
     // СЛУШАЕМ СТАТУС ЗВОНКА и управляем таймером и автозакрытием
     _callStatusSubscription = sipCallStateStream.listen((s) {
       if (!mounted) return;
@@ -58,10 +63,12 @@ class _CallScreenState extends State<CallScreen> {
         case "Разговор":
           _isFinishing = false;
           _secondsNotifier.value = 0;
+          _ringtone.stop();
           _startCallTimer();
         case "Завершен":
           _stopCallTimer();
           _secondsNotifier.value = 0;
+          _ringtone.stop();
           _scheduleAutoClose();
       }
     });
@@ -72,6 +79,7 @@ class _CallScreenState extends State<CallScreen> {
     _disposed = true;
     _isCallScreenOpen = false;
     _stopCallTimer();
+    _ringtone.stop();
     _callStatusSubscription?.cancel();
     _secondsNotifier.dispose();
     super.dispose();

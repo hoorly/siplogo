@@ -11,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   ffi: ^2.2.0
+  audioplayers: ^6.1.0
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.5.5
   flutter_local_notifications: ^22.3.1
@@ -24,3 +25,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/ringing.wav
