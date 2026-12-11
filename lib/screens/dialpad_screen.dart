@@ -31,7 +31,7 @@ class _DialpadScreenState extends State<DialpadScreen> {
     account = widget.sipService.account;
     // Если экран диалпада открыт, пока звонок ещё идёт,
     // сразу показываем общий экран звонка
-    if (currentCallState.state != "Завершен") {
+    if (isCallActive) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) showCallScreen(context, widget.sipService);
       });
@@ -40,7 +40,8 @@ class _DialpadScreenState extends State<DialpadScreen> {
     // а статус "Завершен" снимает блокировку повторного звонка
     _callStatusSubscription = sipCallStateStream.listen((s) {
       if (!mounted) return;
-      if (s.state == "Вызываю..." || s.state == "Входящий вызов...") {
+      if (isCallActive &&
+          (s.state == "Вызываю..." || s.state == "Входящий вызов...")) {
         showCallScreen(context, widget.sipService);
       } else if (s.state == "Завершен") {
         setState(() => _isCallingInProgress = false);
@@ -96,8 +97,11 @@ class _DialpadScreenState extends State<DialpadScreen> {
     if (_isCallingInProgress || _inputNumber.isEmpty) {
       return;
     }
-    if (isCallScreenOpen) {
-      // Звонок уже идёт — блок экрана звонка не даст позвонить повторно
+    if (isCallActive || isCallScreenOpen) {
+      // Звонок уже идёт — блокируем новый, сообщаем пользователю
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Звонок уже идёт')),
+      );
       return;
     }
     setState(() {

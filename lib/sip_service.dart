@@ -29,6 +29,9 @@ Stream<SipCallState> get sipCallStateStream => _callStateStream.stream;
 // Актуальное состояние звонка
 SipCallState _lastCallState = SipCallState(callId: -1, isValid: false);
 SipCallState get currentCallState => _lastCallState;
+// Активен ли звонок прямо сейчас (есть живой call_id и звонок не сброшен).
+// Используется для блокировки повторных звонков и переоткрытия экрана звонка.
+bool get isCallActive => _activeCallId != -1 && !_lastCallState.isDisconnected;
 void _emitCallState(SipCallState newState) {
   _lastCallState = newState;
   _callStateStream.add(newState);
@@ -43,6 +46,8 @@ class SipCallState {
   final bool isIncoming;
   final String remoteNumber;
   final String remoteName;
+  // Отображаемое имя из SIP-заголовка remote_info (если прислала АТС)
+  final String remoteDisplayName;
   final int lastStatusCode;
   // pjsip_status_code SIP status code
   final String lastStatusText;
@@ -61,6 +66,7 @@ class SipCallState {
     this.isIncoming = false,
     this.remoteNumber = '',
     this.remoteName = '',
+    this.remoteDisplayName = '',
     this.lastStatusCode = 0,
     this.lastStatusText = '',
     this.hasAudio = false,
@@ -80,6 +86,7 @@ class SipCallState {
     bool? isIncoming,
     String? remoteNumber,
     String? remoteName,
+    String? remoteDisplayName,
     int? lastStatusCode,
     String? lastStatusText,
     bool? hasAudio,
@@ -96,6 +103,7 @@ class SipCallState {
       isIncoming: isIncoming ?? this.isIncoming,
       remoteNumber: remoteNumber ?? this.remoteNumber,
       remoteName: remoteName ?? this.remoteName,
+      remoteDisplayName: remoteDisplayName ?? this.remoteDisplayName,
       lastStatusCode: lastStatusCode ?? this.lastStatusCode,
       lastStatusText: lastStatusText ?? this.lastStatusText,
       hasAudio: hasAudio ?? this.hasAudio,
@@ -159,6 +167,14 @@ String _pjStr(pj_str_t s) {
 String _extractNumber(String uri) {
   final match = RegExp(r'sip:(.*?)@').firstMatch(uri);
   return match?.group(1) ?? uri;
+}
+
+// Извлечение отображаемого имени из заголовка вида
+// '"Имя" <sip:номер@сервер>' или просто "sip:номер@сервер"
+String _extractDisplayName(String uri) {
+  final match = RegExp(r'^\s*"?([^"<]+)"?\s*<').firstMatch(uri);
+  final name = match?.group(1)?.trim() ?? '';
+  return name;
 }
 
 // Состояние звонка строкой
@@ -229,6 +245,7 @@ SipCallState callInfoOf(int callId) {
 
   final remoteNumber = _extractNumber(_pjStr(r.remote_info));
   final remoteName = _pjStr(r.remote_contact);
+  final remoteDisplayName = _extractDisplayName(_pjStr(r.remote_info));
   final lastStatusText = _pjStr(r.last_status_text);
   final connectDuration = Duration(
     seconds: r.connect_duration.sec,
@@ -249,6 +266,7 @@ SipCallState callInfoOf(int callId) {
     isIncoming: isIncoming,
     remoteNumber: remoteNumber,
     remoteName: remoteName,
+    remoteDisplayName: remoteDisplayName,
     lastStatusCode: r.last_statusAsInt,
     lastStatusText: lastStatusText,
     hasAudio: hasAudio,

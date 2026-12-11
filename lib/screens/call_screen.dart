@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:siplogo/sip_service.dart';
+import 'package:siplogo/utils/contacts_manager.dart';
 import 'package:siplogo/utils/phone_number_manager.dart';
 import 'package:siplogo/utils/ringtone_player.dart';
 
@@ -13,14 +14,26 @@ bool get isCallScreenOpen => _isCallScreenOpen;
 // Открыть экран звонка, если он ещё не открыт (в т.ч. из слушателей
 // входящих вызовов на других экранах).
 // Флаг выставляем СИНХРОННО до push, иначе два события стрима в одном
-// кадре (например из диалпада и контактов) могут открыть экран дважды
-void showCallScreen(BuildContext context, SipService sipService) {
+// кадре (например из диалпада и контактов) могут открыть экран дважды.
+// [peerName] — известное имя собеседника (передаётся из списка контактов).
+void showCallScreen(
+  BuildContext context,
+  SipService sipService, {
+  String? peerName,
+}) {
   if (_isCallScreenOpen || !context.mounted) {
+    return;
+  }
+  // Не переоткрывать экран звонка, если активного вызова нет (_activeCallId == -1)
+  if (!isCallActive) {
     return;
   }
   _isCallScreenOpen = true;
   Navigator.of(context).push(
-    MaterialPageRoute(builder: (context) => CallScreen(sipService: sipService)),
+    MaterialPageRoute(
+      builder: (context) =>
+          CallScreen(sipService: sipService, peerName: peerName),
+    ),
   );
 }
 
@@ -30,8 +43,10 @@ void showCallScreen(BuildContext context, SipService sipService) {
 // и при входящем вызове.
 class CallScreen extends StatefulWidget {
   final SipService sipService;
+  // Имя собеседника, если оно уже известно (звонок из списка контактов)
+  final String? peerName;
 
-  const CallScreen({super.key, required this.sipService});
+  const CallScreen({super.key, required this.sipService, this.peerName});
 
   @override
   State<CallScreen> createState() => _CallScreenState();
@@ -44,32 +59,61 @@ class _CallScreenState extends State<CallScreen> {
   final ValueNotifier<int> _secondsNotifier = ValueNotifier<int>(0);
   // Флаг, что звонок завершился и экран закроется через секунду
   bool _isFinishing = false;
+  // Edge-детектор перехода в established: сбрасываем таймер только один раз,
+  // иначе каждое событие стрима (mute, video) обнуляло бы отсчёт
+  bool _wasEstablished = false;
+  // Момент начала разговора (wall clock) + стартовая длительность из PJSIP,
+  // чтобы таймер показывал реальное время разговора, а не 00:00 при
+  // открытии экрана посреди звонка
+  DateTime? _connectedAt;
+  Duration _connectBase = Duration.zero;
+  // Отслеживаем established ли сейчас звонок, чтобы показать таймер
+  bool _isEstablishedNow = false;
   final RingtonePlayer _ringtone = RingtonePlayer();
+  // Заголовок верхней панели: имя собеседника (резолвится асинхронно
+  // только для входящих звонков через книгу контактов)
+  String _peerTitle = '';
 
   @override
   void initState() {
     super.initState();
+    _peerTitle = _fallbackTitle(currentCallState);
+    _resolvePeerTitle(currentCallState);
+    _isEstablishedNow = currentCallState.isEstablished;
+    _wasEstablished = currentCallState.isEstablished;
+    if (_isEstablishedNow) {
+      _connectBase = currentCallState.connectDuration;
+      _connectedAt = DateTime.now();
+      _secondsNotifier.value = _connectBase.inSeconds;
+      _startCallTimer();
+    }
     if (currentCallState.state == "Входящий вызов...") {
       _ringtone.start();
     }
     // СЛУШАЕМ СТАТУС ЗВОНКА и управляем таймером и автозакрытием
     _callStatusSubscription = sipCallStateStream.listen((s) {
       if (!mounted) return;
-      switch (s.state) {
-        case "Вызываю..." || "Входящий вызов...":
-          _isFinishing = false;
-          _stopCallTimer();
-          _secondsNotifier.value = 0;
-        case "Разговор":
-          _isFinishing = false;
-          _secondsNotifier.value = 0;
-          _ringtone.stop();
-          _startCallTimer();
-        case "Завершен":
-          _stopCallTimer();
-          _secondsNotifier.value = 0;
-          _ringtone.stop();
-          _scheduleAutoClose();
+      _resolvePeerTitle(s);
+      // Переход в established определяем по числовому stateCode (isEstablished),
+      // а не по строковой метке — метки можно менять, логика не сломается
+      if (s.isEstablished && !_wasEstablished) {
+        _isFinishing = false;
+        _ringtone.stop();
+        _connectBase = s.connectDuration;
+        _connectedAt = DateTime.now();
+        _secondsNotifier.value = _connectBase.inSeconds;
+        _startCallTimer();
+      }
+      _wasEstablished = s.isEstablished;
+      if (s.isEstablished != _isEstablishedNow) {
+        _isEstablishedNow = s.isEstablished;
+        if (mounted) setState(() {});
+      }
+      if (s.isDisconnected) {
+        _stopCallTimer();
+        _secondsNotifier.value = 0;
+        _ringtone.stop();
+        _scheduleAutoClose();
       }
     });
   }
@@ -94,7 +138,10 @@ class _CallScreenState extends State<CallScreen> {
     _callTimer?.cancel();
     _callTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_disposed || !mounted) return;
-      _secondsNotifier.value += 1;
+      final startedAt = _connectedAt;
+      if (startedAt == null) return;
+      final elapsed = DateTime.now().difference(startedAt);
+      _secondsNotifier.value = _connectBase.inSeconds + elapsed.inSeconds;
     });
   }
 
@@ -122,9 +169,13 @@ class _CallScreenState extends State<CallScreen> {
     return "$mm:$ss";
   }
 
-  String _displayTitle(SipCallState callState) {
+  // Запасной заголовок без учёта телефонной книги
+  String _fallbackTitle(SipCallState callState) {
     if (callState.remoteNumber.isNotEmpty) {
       return formatDisplayNumber(callState.remoteNumber);
+    }
+    if (callState.remoteDisplayName.isNotEmpty) {
+      return callState.remoteDisplayName;
     }
     if (callState.remoteName.isNotEmpty) {
       return callState.remoteName;
@@ -132,10 +183,42 @@ class _CallScreenState extends State<CallScreen> {
     return callState.isIncoming ? "Входящий вызов" : "Разговор";
   }
 
+  // Резолвим имя собеседника: если имя уже известно (звонок из списка
+  // контактов) — используем его синхронно; иначе ищем в книге контактов
+  // (актуально для входящих вызовов), затем SIP-заголовок, затем номер
+  void _resolvePeerTitle(SipCallState callState) {
+    final known = widget.peerName?.trim() ?? '';
+    if (known.isNotEmpty) {
+      if (_peerTitle != known) setState(() => _peerTitle = known);
+      return;
+    }
+    final fallback = _fallbackTitle(callState);
+    final number = callState.remoteNumber.trim();
+    if (number.isEmpty) {
+      if (_peerTitle != fallback) setState(() => _peerTitle = fallback);
+      return;
+    }
+    ContactsManager.nameForNumber(number).then((name) {
+      if (!mounted) return;
+      final title = name.isNotEmpty ? name : fallback;
+      if (_peerTitle != title) setState(() => _peerTitle = title);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.indigo.shade900,
+      appBar: AppBar(
+        title: Text(
+          _peerTitle,
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+        ),
+        centerTitle: true,
+        backgroundColor: Colors.indigo.shade800,
+        foregroundColor: Colors.white,
+      ),
       body: StreamBuilder<SipCallState>(
         stream: sipCallStateStream,
         initialData: currentCallState,
@@ -145,23 +228,15 @@ class _CallScreenState extends State<CallScreen> {
           final bool isIncoming =
               stateText == "Входящий вызов..." ||
               (callState?.isIncoming ?? false);
+          // Показываем таймер только в established-состоянии звонка
+          final bool established = callState?.isEstablished ?? false;
 
           return SafeArea(
             child: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    callState == null ? "" : _displayTitle(callState),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (stateText == "Разговор")
+                  if (established)
                     ValueListenableBuilder<int>(
                       valueListenable: _secondsNotifier,
                       builder: (context, sec, _) => Text(
@@ -188,7 +263,7 @@ class _CallScreenState extends State<CallScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       // КНОПКА ВКЛ/ВЫКЛ ВИДЕО (только в разговоре)
-                      if (stateText == "Разговор") ...[
+                      if (established) ...[
                         IconButton(
                           icon: Icon(
                             (callState?.hasVideo ?? false)
@@ -221,9 +296,6 @@ class _CallScreenState extends State<CallScreen> {
                         ),
                         onPressed: () {
                           widget.sipService.hangup();
-                          if (Navigator.canPop(context)) {
-                            Navigator.of(context).pop();
-                          }
                         },
                       ),
                       // КНОПКА МИКРОФОНА (справа от сброса, всегда видна)

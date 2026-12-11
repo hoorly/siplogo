@@ -57,6 +57,27 @@ class ContactsManager {
     }
   }
 
+  /// Ищет имя контакта по номеру (сравнение только цифр).
+  /// Возвращает пустую строку, если контакт не найден.
+  static Future<String> nameForNumber(String number) async {
+    final digits = number.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.isEmpty) return '';
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_storageKey);
+      if (raw == null || raw.isEmpty || raw == _emptyList) return '';
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return '';
+      for (final item in decoded.whereType<Map<String, dynamic>>()) {
+        final contact = Contact.fromJson(item);
+        if (contact.number.replaceAll(RegExp(r'[^0-9]'), '') == digits) {
+          return contact.name;
+        }
+      }
+    } catch (_) {}
+    return '';
+  }
+
   /// Валидирует и нормализует добавляемый контакт.
   /// Возвращает [Contact] либо `null`, если данные некорректны или дублируются.
   Contact? buildContact(String name, String number, List<Contact> existing) {

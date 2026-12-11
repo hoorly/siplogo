@@ -27,14 +27,14 @@ class _ContactsScreenState extends State<ContactsScreen> {
     super.initState();
     _loadContacts();
     // Входящий вызов на экране контактов открывает общий экран звонка
-    if (currentCallState.state == "Входящий вызов...") {
+    if (isCallActive && currentCallState.state == "Входящий вызов...") {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) showCallScreen(context, widget.sipService);
       });
     }
     _callStatusSubscription = sipCallStateStream.listen((s) {
       if (!mounted) return;
-      if (s.state == "Входящий вызов...") {
+      if (isCallActive && s.state == "Входящий вызов...") {
         showCallScreen(context, widget.sipService);
       }
     });
@@ -177,8 +177,11 @@ class _ContactsScreenState extends State<ContactsScreen> {
   }
 
   void _handleCall(Contact contact) {
-    // Звонок уже идёт — экран звонка открыт, повторно не звоним
-    if (isCallScreenOpen) {
+    // Звонок уже идёт — блокируем новый, сообщаем пользователю
+    if (isCallActive || isCallScreenOpen) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Звонок уже идёт')),
+      );
       return;
     }
     final account = widget.sipService.account;
@@ -189,8 +192,9 @@ class _ContactsScreenState extends State<ContactsScreen> {
       return;
     }
     widget.sipService.makeCall(contact.number, account['server']!);
-    // Общий экран звонка, переиспользуемый с диалпада
-    showCallScreen(context, widget.sipService);
+    // Общий экран звонка, переиспользуемый с диалпада; имя контакта
+    // известно сразу — передаём его, чтобы не искать в книге контактов
+    showCallScreen(context, widget.sipService, peerName: contact.name);
   }
 
   void _goToDialpad() {
