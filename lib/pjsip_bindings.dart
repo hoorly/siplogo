@@ -4,7 +4,7 @@
 // ignore_for_file: type=lint, unused_import, unused_element, deprecated_member_use_from_same_package
 import 'dart:ffi' as ffi;
 
-/// Автоматически сгенерированные биндинги PJSIP для Flutter
+/// Автоматически сгенерированные биндинги PJSIP 2.18 для Flutter
 class PjsipBindings {
   /// Holds the symbol lookup function.
   final ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName)
@@ -558,6 +558,7 @@ class PjsipBindings {
       _lookup<ffi.NativeFunction<ffi.Double Function(ffi.Double)>>('__exp10');
   late final ___exp10 = ___exp10Ptr.asFunction<double Function(double)>();
 
+  /// Apple extensions to the C standard                                        *
   double __exp10f(double arg0) {
     return ___exp10f(arg0);
   }
@@ -1040,6 +1041,9 @@ class PjsipBindings {
       _lookup<ffi.NativeFunction<ffi.Double Function(ffi.Double)>>('acos');
   late final _acos = _acosPtr.asFunction<double Function(double)>();
 
+  /// *
+  /// Math Functions                                *
+  /// *
   double acosf(double arg0) {
     return _acosf(arg0);
   }
@@ -3332,6 +3336,28 @@ class PjsipBindings {
   late final _freehostent = _freehostentPtr
       .asFunction<void Function(ffi.Pointer<hostent>)>();
 
+  void freeifaddrs(ffi.Pointer<ifaddrs> arg0) {
+    return _freeifaddrs(arg0);
+  }
+
+  late final _freeifaddrsPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ifaddrs>)>>(
+        'freeifaddrs',
+      );
+  late final _freeifaddrs = _freeifaddrsPtr
+      .asFunction<void Function(ffi.Pointer<ifaddrs>)>();
+
+  void freeifmaddrs(ffi.Pointer<ifmaddrs> arg0) {
+    return _freeifmaddrs(arg0);
+  }
+
+  late final _freeifmaddrsPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ifmaddrs>)>>(
+        'freeifmaddrs',
+      );
+  late final _freeifmaddrs = _freeifmaddrsPtr
+      .asFunction<void Function(ffi.Pointer<ifmaddrs>)>();
+
   ffi.Pointer<FILE> freopen(
     ffi.Pointer<ffi.Char> arg0,
     ffi.Pointer<ffi.Char> arg1,
@@ -4225,6 +4251,28 @@ class PjsipBindings {
       .asFunction<
         int Function(ffi.Pointer<ffi.UnsignedChar>, ffi.Pointer<timespec>)
       >();
+
+  int getifaddrs(ffi.Pointer<ffi.Pointer<ifaddrs>> arg0) {
+    return _getifaddrs(arg0);
+  }
+
+  late final _getifaddrsPtr =
+      _lookup<
+        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<ffi.Pointer<ifaddrs>>)>
+      >('getifaddrs');
+  late final _getifaddrs = _getifaddrsPtr
+      .asFunction<int Function(ffi.Pointer<ffi.Pointer<ifaddrs>>)>();
+
+  int getifmaddrs(ffi.Pointer<ffi.Pointer<ifmaddrs>> arg0) {
+    return _getifmaddrs(arg0);
+  }
+
+  late final _getifmaddrsPtr =
+      _lookup<
+        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<ffi.Pointer<ifmaddrs>>)>
+      >('getifmaddrs');
+  late final _getifmaddrs = _getifmaddrsPtr
+      .asFunction<int Function(ffi.Pointer<ffi.Pointer<ifmaddrs>>)>();
 
   int getiopolicy_np(int arg0, int arg1) {
     return _getiopolicy_np(arg0, arg1);
@@ -8085,6 +8133,12 @@ class PjsipBindings {
   /// the connection is done (either successfully or not), the
   /// \a on_connect_complete() callback will be called.
   ///
+  /// Note that connect() is also applicable to datagram (e.g. UDP) socket, in
+  /// which case it merely sets the default destination address of the socket,
+  /// hence this function is available regardless of the setting of PJ_HAS_TCP.
+  /// When PJ_HAS_TCP is disabled, the call completes synchronously: it never
+  /// returns PJ_EPENDING and \a on_connect_complete() is never called.
+  ///
   /// @param asock     The active socket.
   /// @param pool      The pool to allocate some internal data for the
   /// operation.
@@ -10846,11 +10900,15 @@ class PjsipBindings {
         )
       >();
 
-  /// Cancel a pending query.
+  /// Cancel a pending query: its callback will not be called anymore. The
+  /// query itself goes on until it completes, for the queries of the same
+  /// name and type which joined it.
   ///
   /// @param query     The pending asynchronous query to be cancelled.
   /// @param notify    If non-zero, the callback will be called with failure
-  /// status to notify that the query has been cancelled.
+  /// status to notify that the query has been cancelled,
+  /// unless the query has already completed and its callback
+  /// has already been invoked.
   ///
   /// @return          PJ_SUCCESS on success, or the appropriate error code,
   int pj_dns_resolver_cancel_query(
@@ -10868,6 +10926,26 @@ class PjsipBindings {
       >('pj_dns_resolver_cancel_query');
   late final _pj_dns_resolver_cancel_query = _pj_dns_resolver_cancel_queryPtr
       .asFunction<int Function(ffi.Pointer<pj_dns_async_query>, int)>();
+
+  /// Clear the response cache, e.g: after the nameservers have changed.
+  /// Entries added with #pj_dns_resolver_add_entry() without
+  /// TTL are kept. The responses of the pending queries are not cached and
+  /// don't mark a name server bad or bring it back, and a query started
+  /// afterwards doesn't join them.
+  ///
+  /// @param resolver  The resolver instance.
+  ///
+  /// @return          PJ_SUCCESS on success, or the appropriate error code.
+  int pj_dns_resolver_clear_cache(ffi.Pointer<pj_dns_resolver> resolver) {
+    return _pj_dns_resolver_clear_cache(resolver);
+  }
+
+  late final _pj_dns_resolver_clear_cachePtr =
+      _lookup<
+        ffi.NativeFunction<pj_status_t Function(ffi.Pointer<pj_dns_resolver>)>
+      >('pj_dns_resolver_clear_cache');
+  late final _pj_dns_resolver_clear_cache = _pj_dns_resolver_clear_cachePtr
+      .asFunction<int Function(ffi.Pointer<pj_dns_resolver>)>();
 
   /// Create DNS resolver instance. After the resolver is created, application
   /// MUST configure the nameservers with #pj_dns_resolver_set_ns().
@@ -10934,7 +11012,11 @@ class PjsipBindings {
         )
       >();
 
-  /// Destroy DNS resolver instance.
+  /// Destroy DNS resolver instance. With the \a sys_fallback setting, this
+  /// waits for the lookups in progress, which can't be interrupted, up to the
+  /// timeout of the system resolver; the queries waiting for a lookup are
+  /// cancelled without one. Turning the setting off beforehand, with
+  /// #pj_dns_resolver_set_settings(), keeps new lookups from starting.
   ///
   /// @param resolver  The resolver object to be destryed
   /// @param notify    If non-zero, all pending asynchronous queries will be
@@ -11052,6 +11134,36 @@ class PjsipBindings {
         void Function(ffi.Pointer<pj_dns_resolver>, ffi.Pointer<pj_time_val>)
       >();
 
+  /// Reset the state of the name servers, so that they are all tried again
+  /// as when they were set with #pj_dns_resolver_set_ns(), e.g. after a
+  /// network change: a name server marked as bad while the previous network
+  /// was going down may answer on the new one.
+  ///
+  /// The cached responses whose TTL the resolver chose itself are dropped
+  /// too: errors, NXDOMAIN and empty answers, cached for
+  /// #PJ_DNS_RESOLVER_INVALID_TTL, and the answers of the system resolver,
+  /// see #PJ_DNS_RESOLVER_SYS_FALLBACK. The answers of the nameservers with
+  /// records and the entries added with #pj_dns_resolver_add_entry() without
+  /// TTL are kept. An entry added with TTL is dropped or kept by the same
+  /// rule. The pending queries complete as usual, but their responses are
+  /// not cached and don't mark a name server bad or bring it back, and a query
+  /// started afterwards doesn't join them.
+  ///
+  /// @param resolver  The resolver instance.
+  ///
+  /// @return          PJ_SUCCESS on success, or the appropriate error code.
+  int pj_dns_resolver_reset_ns_state(ffi.Pointer<pj_dns_resolver> resolver) {
+    return _pj_dns_resolver_reset_ns_state(resolver);
+  }
+
+  late final _pj_dns_resolver_reset_ns_statePtr =
+      _lookup<
+        ffi.NativeFunction<pj_status_t Function(ffi.Pointer<pj_dns_resolver>)>
+      >('pj_dns_resolver_reset_ns_state');
+  late final _pj_dns_resolver_reset_ns_state =
+      _pj_dns_resolver_reset_ns_statePtr
+          .asFunction<int Function(ffi.Pointer<pj_dns_resolver>)>();
+
   /// Update the name servers for the DNS resolver. The name servers MUST be
   /// configured before any resolution can be done. The order of nameservers
   /// specifies their priority; the first name server will be tried first
@@ -11149,11 +11261,14 @@ class PjsipBindings {
   /// and which will be given back in the callback.
   /// @param p_query   Optional pointer to receive the query object, if one
   /// was started. If this pointer is specified, a NULL will
-  /// be returned if response cache is available immediately.
+  /// be returned if response cache is available immediately,
+  /// or if the query is rejected because the resolver is
+  /// being destroyed.
   ///
   /// @return          PJ_SUCCESS if either an asynchronous query has been
   /// started successfully or response cache is available and
-  /// the user callback has been called.
+  /// the user callback has been called; PJ_EGONE if the
+  /// resolver is being destroyed.
   int pj_dns_resolver_start_query(
     ffi.Pointer<pj_dns_resolver> resolver,
     ffi.Pointer<pj_str_t> name,
@@ -11429,7 +11544,9 @@ class PjsipBindings {
   /// notification when the resolution process completes.
   /// @param p_query       Optional pointer to receive the query object, if one
   /// was started. If this pointer is specified, a NULL will
-  /// be returned if response cache is available immediately.
+  /// be returned if the resolution has completed
+  /// synchronously in this function, e.g. when all the
+  /// responses are available in the cache.
   ///
   /// @return              PJ_SUCCESS on success, or the appropriate error code.
   int pj_dns_srv_resolve(
@@ -11958,6 +12075,28 @@ class PjsipBindings {
   late final _pj_event_set = _pj_event_setPtr
       .asFunction<int Function(ffi.Pointer<pj_event_t>)>();
 
+  /// Wait for event to be signaled, with timeout.
+  ///
+  /// @param event     The event object.
+  /// @param timeout   Timeout in miliseconds. Value zero makes this function
+  /// return immediately, i.e. it only polls the event.
+  ///
+  /// @return PJ_SUCCESS if the event is signaled, PJ_ETIMEDOUT if the timeout
+  /// elapsed before the event is signaled, or the appropriate error
+  /// code.
+  int pj_event_timedwait(ffi.Pointer<pj_event_t> event, int timeout) {
+    return _pj_event_timedwait(event, timeout);
+  }
+
+  late final _pj_event_timedwaitPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(ffi.Pointer<pj_event_t>, ffi.UnsignedInt)
+        >
+      >('pj_event_timedwait');
+  late final _pj_event_timedwait = _pj_event_timedwaitPtr
+      .asFunction<int Function(ffi.Pointer<pj_event_t>, int)>();
+
   /// Try wait for event object to be signalled.
   ///
   /// @param event The event object.
@@ -12059,6 +12198,12 @@ class PjsipBindings {
       .asFunction<ffi.Pointer<ffi.Char> Function(int)>();
 
   /// Allocate a chunk of memory from the fifobuf.
+  ///
+  /// The returned buffer is aligned to sizeof(void*), so an object whose
+  /// alignment requirement is no greater than that may be stored in it
+  /// directly. Types needing more, e.g. a 16 byte aligned long double on some
+  /// ABIs, are not catered for: fifobuf has no caller specified alignment.
+  /// The allocation consumes slightly more than \a size bytes.
   ///
   /// @param fb        The fifobuf
   /// @param size      Size to allocate
@@ -13547,6 +13692,18 @@ class PjsipBindings {
         )
       >();
 
+  /// Internal: initialize the per-process key used for hash table bucketing.
+  /// Called once by pj_init() while pjlib is still single-threaded. Applications
+  /// do not need to call this directly.
+  void pj_hash_init_key() {
+    return _pj_hash_init_key();
+  }
+
+  late final _pj_hash_init_keyPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function()>>('pj_hash_init_key');
+  late final _pj_hash_init_key = _pj_hash_init_keyPtr
+      .asFunction<void Function()>();
+
   /// Get the next element from the iterator.
   ///
   /// @param ht    the hash table.
@@ -14242,7 +14399,8 @@ class PjsipBindings {
         )
       >();
 
-  /// Destroy the http request.
+  /// Destroy the http request. This may also be called from any of the
+  /// request's callbacks.
   ///
   /// @param http_req      The http request to be destroyed.
   ///
@@ -16382,7 +16540,12 @@ class PjsipBindings {
   /// socket is connected immediately, the function returns PJ_SUCCESS and
   /// completion callback WILL NOT be called.
   ///
-  /// @param key       The key associated with TCP socket
+  /// Note that connect() is also applicable to datagram (e.g. UDP) socket, in
+  /// which case it merely sets the default destination address of the socket
+  /// and it will normally complete immediately, hence this function is
+  /// available regardless of the setting of PJ_HAS_TCP.
+  ///
+  /// @param key       The key associated with the socket.
   /// @param addr      The remote address.
   /// @param addrlen   The remote address length.
   ///
@@ -18216,7 +18379,7 @@ class PjsipBindings {
     ffi.Pointer<ffi.Char> sender,
     int level,
     ffi.Pointer<ffi.Char> format,
-    va_list$1 marker,
+    va_list marker,
   ) {
     return _pj_log(sender, level, format, marker);
   }
@@ -18228,7 +18391,7 @@ class PjsipBindings {
             ffi.Pointer<ffi.Char>,
             ffi.Int,
             ffi.Pointer<ffi.Char>,
-            va_list$1,
+            va_list,
           )
         >
       >('pj_log');
@@ -18238,7 +18401,7 @@ class PjsipBindings {
           ffi.Pointer<ffi.Char>,
           int,
           ffi.Pointer<ffi.Char>,
-          va_list$1,
+          va_list,
         )
       >();
 
@@ -19193,6 +19356,9 @@ class PjsipBindings {
   /// @param pool      the pool.
   /// @param alignment the requested alignment of the allocation.
   /// Value of 0 means use the default alignment of this pool.
+  /// The pool's default alignment is a floor: a smaller value
+  /// is raised to it, so an allocation is never less aligned
+  /// than pj_pool_alloc() would have made it.
   /// @param size      the requested size.
   ///
   /// @return pointer to the allocated memory.
@@ -19290,6 +19456,40 @@ class PjsipBindings {
           int,
           ffi.Pointer<pj_pool_callback>,
         )
+      >();
+
+  /// Allocate storage with the specified alignment from the pool, and
+  /// initialize it to zero.
+  ///
+  /// @param pool      The pool.
+  /// @param alignment The requested alignment of the allocation.
+  /// Value of 0 means use the default alignment of this pool.
+  /// @param size      The size to be allocated.
+  ///
+  /// @return          Pointer to the allocated memory.
+  ///
+  /// @see PJ_POOL_ZALLOC_T
+  ffi.Pointer<ffi.Void> pj_pool_aligned_zalloc(
+    ffi.Pointer<pj_pool_t> pool,
+    int alignment,
+    int size,
+  ) {
+    return _pj_pool_aligned_zalloc(pool, alignment, size);
+  }
+
+  late final _pj_pool_aligned_zallocPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Pointer<ffi.Void> Function(
+            ffi.Pointer<pj_pool_t>,
+            pj_size_t,
+            pj_size_t,
+          )
+        >
+      >('pj_pool_aligned_zalloc');
+  late final _pj_pool_aligned_zalloc = _pj_pool_aligned_zallocPtr
+      .asFunction<
+        ffi.Pointer<ffi.Void> Function(ffi.Pointer<pj_pool_t>, int, int)
       >();
 
   /// Allocate storage with the specified size from the pool.
@@ -22010,7 +22210,8 @@ class PjsipBindings {
   /// in which a case protocol can be specified as 0.
   /// @param sock      New socket descriptor, or PJ_INVALID_SOCKET on error.
   ///
-  /// @return          Zero on success.
+  /// @return          Zero on success, or PJ_ENOTSUP if PJ_HAS_TCP is disabled
+  /// and a TCP (AF_INET/AF_INET6 stream) socket is requested.
   int pj_sock_socket(
     int family,
     int type,
@@ -22818,10 +23019,19 @@ class PjsipBindings {
   ///
   /// Application should maintain the objects lifetime until the credential
   /// instance is no longer used (e.g: SSL socket is destroyed).
-  /// In OpenSSL version 3, the SSL socket utilizes the reference counting
-  /// feature to manage object lifetimes. Specifically,
-  /// pj_ssl_sock_set_certificate() increments the reference count and
-  /// pj_ssl_sock_close() decrements it.
+  /// In OpenSSL version 3, reference counting is used to manage object
+  /// lifetimes, and every holder takes its own reference: this function
+  /// increments the count for the credential it fills in and
+  /// pj_ssl_cert_wipe_keys() decrements it again, while
+  /// pj_ssl_sock_set_certificate() increments it for the socket and
+  /// pj_ssl_sock_close() decrements that one. The application's own reference
+  /// is never consumed by any of them, so it remains the application's to
+  /// release.
+  ///
+  /// Loading direct credentials twice into the same instance releases the
+  /// reference held from the first load before taking one on the new objects,
+  /// so a caller following the cumulative-loader pattern must not assume the
+  /// earlier pair stays referenced by the credential.
   ///
   /// @param pool          The pool.
   /// @param cert_direct   The backend specific objects.
@@ -23089,7 +23299,104 @@ class PjsipBindings {
         )
       >();
 
+  /// Set the DER-encoded OCSP response to be stapled by a server socket when
+  /// OCSP stapling (TLS Certificate Status Request extension) is enabled via
+  /// pj_ssl_sock_param.enable_ocsp_stapling. The response is typically obtained
+  /// out-of-band from the certificate's OCSP responder. For the OpenSSL backend,
+  /// the response is copied into the server SSL context when it is initialized,
+  /// so it must be set before the first handshake to take effect.
+  ///
+  /// This is only meaningful on server sockets and is currently only
+  /// implemented for the OpenSSL backend. Setting an empty response will clear
+  /// any previously set response.
+  ///
+  /// @param pool          The pool used to duplicate the response buffer.
+  /// @param cert          The credential instance, which must have been created
+  /// by one of the pj_ssl_cert_load_from_xxx() functions.
+  /// @param ocsp_resp     The DER-encoded OCSP response, as returned by the
+  /// certificate's OCSP responder.
+  ///
+  /// @return              PJ_SUCCESS when successful.
+  int pj_ssl_cert_set_ocsp_resp(
+    ffi.Pointer<pj_pool_t> pool,
+    ffi.Pointer<pj_ssl_cert_t> cert,
+    ffi.Pointer<pj_ssl_cert_buffer> ocsp_resp,
+  ) {
+    return _pj_ssl_cert_set_ocsp_resp(pool, cert, ocsp_resp);
+  }
+
+  late final _pj_ssl_cert_set_ocsp_respPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            ffi.Pointer<pj_pool_t>,
+            ffi.Pointer<pj_ssl_cert_t>,
+            ffi.Pointer<pj_ssl_cert_buffer>,
+          )
+        >
+      >('pj_ssl_cert_set_ocsp_resp');
+  late final _pj_ssl_cert_set_ocsp_resp = _pj_ssl_cert_set_ocsp_respPtr
+      .asFunction<
+        int Function(
+          ffi.Pointer<pj_pool_t>,
+          ffi.Pointer<pj_ssl_cert_t>,
+          ffi.Pointer<pj_ssl_cert_buffer>,
+        )
+      >();
+
+  /// Verify that a certificate identifies the specified name, e.g: to check
+  /// the identity of a server against the name used to connect to it. The SSL
+  /// socket does not perform this check, application may use this function
+  /// and set PJ_SSL_CERT_EIDENTITY_NOT_MATCH to the verification status when
+  /// it fails.
+  ///
+  /// Without any flag, the matching follows RFC 9525: the name is matched
+  /// case-insensitively against the DNS entries of the SubjectAltName
+  /// extension, where a wildcard is accepted as the complete left-most label,
+  /// and against the IP address entries, by comparing the address octets. An
+  /// IP address name never matches a DNS entry, and the subject Common Name
+  /// is not matched at all. Each flag names a deviation from that default.
+  ///
+  /// As a hardening beyond RFC 9525, which leaves this out of scope in its
+  /// section 7.1, a wildcard must be followed by at least two labels, so
+  /// "*.com" never matches.
+  ///
+  /// @param ci            The certificate info, e.g: the remote certificate
+  /// info from pj_ssl_sock_get_info().
+  /// @param name          The expected name, a hostname or an IP address.
+  /// @param flags         Bitmask of #pj_ssl_cert_name_match_flag.
+  ///
+  /// @return              PJ_SUCCESS if the certificate identifies the name,
+  /// PJ_ENOTFOUND if it does not.
+  int pj_ssl_cert_verify_name(
+    ffi.Pointer<pj_ssl_cert_info> ci,
+    ffi.Pointer<pj_str_t> name,
+    int flags,
+  ) {
+    return _pj_ssl_cert_verify_name(ci, name, flags);
+  }
+
+  late final _pj_ssl_cert_verify_namePtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            ffi.Pointer<pj_ssl_cert_info>,
+            ffi.Pointer<pj_str_t>,
+            ffi.UnsignedInt,
+          )
+        >
+      >('pj_ssl_cert_verify_name');
+  late final _pj_ssl_cert_verify_name = _pj_ssl_cert_verify_namePtr
+      .asFunction<
+        int Function(ffi.Pointer<pj_ssl_cert_info>, ffi.Pointer<pj_str_t>, int)
+      >();
+
   /// Wipe out the keys in the SSL certificate.
+  ///
+  /// For a credential carrying backend specific objects (see
+  /// pj_ssl_cert_load_direct()), this also releases the reference that the
+  /// credential holds on them. It does not touch the application's own
+  /// reference.
   ///
   /// @param cert          The SSL certificate.
   void pj_ssl_cert_wipe_keys(ffi.Pointer<pj_ssl_cert_t> cert) {
@@ -23260,6 +23567,28 @@ class PjsipBindings {
       >('pj_ssl_curve_name');
   late final _pj_ssl_curve_name = _pj_ssl_curve_namePtr
       .asFunction<ffi.Pointer<ffi.Char> Function(int)>();
+
+  /// Fill a buffer with cryptographically secure random bytes, from the random
+  /// generator of the SSL backend. Currently supported with the OpenSSL, Apple
+  /// and Mbed TLS backends.
+  ///
+  /// @param buf           The buffer to fill.
+  /// @param len           Number of random bytes to write.
+  ///
+  /// @return              PJ_SUCCESS on success, PJ_ENOTSUP if the SSL backend
+  /// does not provide random bytes, or another error code.
+  int pj_ssl_rand_bytes(ffi.Pointer<ffi.Void> buf, int len) {
+    return _pj_ssl_rand_bytes(buf, len);
+  }
+
+  late final _pj_ssl_rand_bytesPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(ffi.Pointer<ffi.Void>, pj_size_t)
+        >
+      >('pj_ssl_rand_bytes');
+  late final _pj_ssl_rand_bytes = _pj_ssl_rand_bytesPtr
+      .asFunction<int Function(ffi.Pointer<ffi.Void>, int)>();
 
   /// Close and destroy the secure socket.
   ///
@@ -25080,6 +25409,25 @@ class PjsipBindings {
   /// soon as non-digit character is found or all the characters have
   /// been processed.
   ///
+  /// Note that this function performs no overflow detection: the digits are
+  /// accumulated into an unsigned long, which silently wraps once the value
+  /// exceeds ULONG_MAX. Prefer pj_strtoul3() for input that is not trusted,
+  /// such as data taken from the network.
+  ///
+  /// Also note that pj_strtoul3() only detects overflow of unsigned long
+  /// itself, which is 64 bit on most platforms. When the parsed value is to
+  /// be stored in a narrower field, the caller must range check it as well,
+  /// for example:
+  ///
+  /// \code
+  /// unsigned long ul;
+  ///
+  /// if (pj_strtoul3(&str, &ul, 10) != PJ_SUCCESS || ul > 0xFFFFFFFFUL)
+  /// return PJ_EINVAL;
+  ///
+  /// field32 = (pj_uint32_t)ul;
+  /// \endcode
+  ///
   /// @param str   the string.
   ///
   /// @return the unsigned integer.
@@ -25099,6 +25447,10 @@ class PjsipBindings {
   /// of characters has exceeded the length of the input or it has read
   /// the first character it cannot recognize as part of a number, that is
   /// a character greater than or equal to base.
+  ///
+  /// Like pj_strtoul(), this function performs no overflow detection and will
+  /// silently wrap past ULONG_MAX. See pj_strtoul() for the recommended way to
+  /// parse untrusted input.
   ///
   /// @param str       The input string.
   /// @param endptr    Optional pointer to receive the remainder/unparsed
@@ -28887,11 +29239,17 @@ class PjsipBindings {
   /// @param thread_name   The optional name to be assigned to the thread.
   /// @param proc          Thread entry function.
   /// @param arg           Argument to be passed to the thread entry function.
-  /// @param stack_size    The size of the stack for the new thread, or ZERO or
-  /// PJ_THREAD_DEFAULT_STACK_SIZE to let the
-  /// library choose the reasonable size for the stack.
-  /// For some systems, the stack will be allocated from
-  /// the pool, so the pool must have suitable capacity.
+  /// @param stack_size    The size of the stack for the new thread, in bytes.
+  /// Pass 0 to let the OS pick its default size; this is
+  /// honored on every platform regardless of
+  /// PJ_THREAD_SET_STACK_SIZE. Pass a non-zero value to
+  /// request a specific size; that request is propagated
+  /// to the OS thread API only when PJ_THREAD_SET_STACK_SIZE
+  /// is non-zero (the default is 0 on Linux/Mac/Windows
+  /// and 1 on rtems; can be enabled per-build via
+  /// config_site.h on any platform). For some systems,
+  /// the stack will be allocated from the pool, so the
+  /// pool must have suitable capacity.
   /// @param flags         Flags for thread creation, which is bitmask combination
   /// from enum pj_thread_create_flags.
   /// @param thread        Pointer to hold the newly created thread.
@@ -28952,9 +29310,19 @@ class PjsipBindings {
   /// @param thread_name   The optional name to be assigned to the thread.
   /// @param proc          Thread entry function.
   /// @param arg           Argument to be passed to the thread entry function.
-  /// @param stack_size    The size of the stack for the new thread, or ZERO or
-  /// PJ_THREAD_DEFAULT_STACK_SIZE to let the
-  /// library choose the reasonable size for the stack.
+  /// @param stack_size    The size of the stack for the new thread, in bytes.
+  /// Pass 0 to let the OS pick its default size; this is
+  /// honored on every platform regardless of
+  /// PJ_THREAD_SET_STACK_SIZE. Pass a non-zero value to
+  /// request a specific size; that request is propagated
+  /// to the OS thread API only when PJ_THREAD_SET_STACK_SIZE
+  /// is non-zero (the default is 0 on Linux/Mac/Windows
+  /// and 1 on rtems; can be enabled per-build via
+  /// config_site.h on any platform).
+  /// Note: on platforms where PJ_THREAD_ALLOCATE_STACK is
+  /// non-zero (e.g. rtems), the caller must provide a
+  /// non-zero stack_size matching the size of stack_addr;
+  /// passing 0 is not valid in that case.
   /// @param stack_addr    Preallocated space of size stack_size for the stack
   /// for the new thread, used if PJ_THREAD_ALLOCATE_STACK
   /// macro defined and is not 0. Otherwise ignored.
@@ -29049,7 +29417,11 @@ class PjsipBindings {
   /// @return              Native thread handle. For example, when the
   /// backend thread uses pthread, this function will
   /// return pointer to pthread_t, and on Windows,
-  /// this function will return HANDLE.
+  /// this function will return HANDLE. On a backend that
+  /// implements PJ_HAS_THREADS being disabled it returns
+  /// NULL, as there is no native thread to refer to; where
+  /// the setting is not honoured, such as on Windows, the
+  /// native handle is returned as usual.
   ffi.Pointer<ffi.Void> pj_thread_get_os_handle(
     ffi.Pointer<pj_thread_t> thread,
   ) {
@@ -29084,7 +29456,7 @@ class PjsipBindings {
   /// Get the highest priority value available for this thread.
   ///
   /// @param thread        Thread handle.
-  /// @return              Minimum thread priority value, or -1 on error.
+  /// @return              Maximum thread priority value, or -1 on error.
   int pj_thread_get_prio_max(ffi.Pointer<pj_thread_t> thread) {
     return _pj_thread_get_prio_max(thread);
   }
@@ -29122,6 +29494,12 @@ class PjsipBindings {
   late final _pj_thread_init = _pj_thread_initPtr.asFunction<int Function()>();
 
   /// Check if this thread has been registered to PJLIB.
+  ///
+  /// On a backend that implements PJ_HAS_THREADS being disabled, PJLIB assumes
+  /// that it is accessed by one thread only, the main thread, and cannot tell
+  /// threads apart. This function then always returns PJ_TRUE, so that it can be
+  /// called unconditionally from the main thread instead of every caller having
+  /// to guard the call with a PJ_HAS_THREADS check.
   ///
   /// @return              Non-zero if it is registered.
   int pj_thread_is_registered() {
@@ -29315,6 +29693,14 @@ class PjsipBindings {
       .asFunction<int Function(int)>();
 
   /// Get the current thread.
+  ///
+  /// On a backend that implements PJ_HAS_THREADS being disabled, PJLIB assumes
+  /// that it is accessed by one thread only, the main thread, and cannot tell
+  /// threads apart. This function then always returns the handle of that thread,
+  /// so that it can be called unconditionally from the main thread instead of
+  /// every caller having to guard the call with a PJ_HAS_THREADS check. Where
+  /// the setting is not honoured, such as on Windows, it keeps returning the
+  /// thread it is actually called from.
   ///
   /// @return Thread handle of current thread.
   ffi.Pointer<pj_thread_t> pj_thread_this() {
@@ -29676,9 +30062,10 @@ class PjsipBindings {
   late final _pj_timer_heap_dump = _pj_timer_heap_dumpPtr
       .asFunction<void Function(ffi.Pointer<pj_timer_heap_t>)>();
 
-  /// Get the earliest time registered in the timer heap. The timer heap
-  /// MUST have at least one timer being scheduled (application should use
-  /// #pj_timer_heap_count() before calling this function).
+  /// Get the earliest time registered in the timer heap. If no entry is
+  /// currently scheduled (e.g. the heap is empty, or was emptied by a
+  /// concurrent cancellation), PJ_ENOTFOUND is returned and \a timeval is
+  /// left untouched.
   ///
   /// @param ht        The timer heap.
   /// @param timeval   The time deadline of the earliest timer entry.
@@ -34151,11 +34538,23 @@ class PjsipBindings {
         )
       >();
 
-  /// Destroy the clock.
+  /// Destroy the clock. If called from inside the clock callback
+  /// (self-join), the function cannot complete the destroy: it returns
+  /// #PJ_EBUSY without tearing the clock down. The caller must arrange
+  /// a retry from a different thread. Use #pjmedia_clock_stop() to
+  /// signal stop from within the callback, and destroy from outside.
+  ///
+  /// The caller must also ensure no concurrent #pjmedia_clock_stop() or
+  /// #pjmedia_clock_destroy() runs on the same clock once the destroy
+  /// proceeds past its internal join; the lock that serializes
+  /// stop/destroy is torn down at the tail of a successful destroy.
   ///
   /// @param clock             The media clock.
   ///
-  /// @return                  PJ_SUCCES on success.
+  /// @return                  PJ_SUCCESS on success, #PJ_EBUSY if
+  /// called from inside the clock callback
+  /// (self-join), or another error code if
+  /// the OS-level join failed.
   int pjmedia_clock_destroy(ffi.Pointer<pjmedia_clock> clock$1) {
     return _pjmedia_clock_destroy(clock$1);
   }
@@ -36716,6 +37115,35 @@ class PjsipBindings {
   late final _pjmedia_conf_destroy = _pjmedia_conf_destroyPtr
       .asFunction<int Function(ffi.Pointer<pjmedia_conf>)>();
 
+  /// Detach the media port from a slot without freeing the slot or its
+  /// connections and settings (mute, adjustment level, enable/disable). The slot
+  /// keeps its identity and produces silence until a new port is attached via
+  /// #pjmedia_conf_replace_port(). This lets an application preserve a call's
+  /// conference configuration across media renegotiation (the stream port is
+  /// recreated, but the slot and its connections survive).
+  ///
+  /// The operation is asynchronous (executed at a safe point in the bridge); use
+  /// the callback set via #pjmedia_conf_set_op_cb() to know when it is complete.
+  /// The application must keep the old media port valid until then, and is
+  /// responsible for destroying it afterwards.
+  ///
+  /// @param conf          The conference bridge.
+  /// @param slot          The port index to detach.
+  ///
+  /// @return              PJ_SUCCESS on success.
+  int pjmedia_conf_detach_port(ffi.Pointer<pjmedia_conf> conf, int slot) {
+    return _pjmedia_conf_detach_port(conf, slot);
+  }
+
+  late final _pjmedia_conf_detach_portPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(ffi.Pointer<pjmedia_conf>, ffi.UnsignedInt)
+        >
+      >('pjmedia_conf_detach_port');
+  late final _pjmedia_conf_detach_port = _pjmedia_conf_detach_portPtr
+      .asFunction<int Function(ffi.Pointer<pjmedia_conf>, int)>();
+
   /// Disconnect unidirectional audio from the specified source to the specified
   /// sink slot.
   ///
@@ -37057,11 +37485,59 @@ class PjsipBindings {
   late final _pjmedia_conf_remove_port = _pjmedia_conf_remove_portPtr
       .asFunction<int Function(ffi.Pointer<pjmedia_conf>, int)>();
 
+  /// Attach a new media port to a slot that was previously detached with
+  /// #pjmedia_conf_detach_port() (or replace the port of an active slot),
+  /// preserving the slot's connections and settings. Resamplers and buffers are
+  /// rebuilt only if the new port's clock rate, samples-per-frame, or channel
+  /// count differ from the slot's current configuration.
+  ///
+  /// The operation is asynchronous (executed at a safe point in the bridge); use
+  /// the callback set via #pjmedia_conf_set_op_cb() to know when it is complete.
+  ///
+  /// @param conf          The conference bridge.
+  /// @param pool          Pool to allocate the new port's resources.
+  /// @param slot          The port index to attach the new port to.
+  /// @param strm_port     The new media port.
+  ///
+  /// @return              PJ_SUCCESS on success.
+  int pjmedia_conf_replace_port(
+    ffi.Pointer<pjmedia_conf> conf,
+    ffi.Pointer<pj_pool_t> pool,
+    int slot,
+    ffi.Pointer<pjmedia_port> strm_port,
+  ) {
+    return _pjmedia_conf_replace_port(conf, pool, slot, strm_port);
+  }
+
+  late final _pjmedia_conf_replace_portPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            ffi.Pointer<pjmedia_conf>,
+            ffi.Pointer<pj_pool_t>,
+            ffi.UnsignedInt,
+            ffi.Pointer<pjmedia_port>,
+          )
+        >
+      >('pjmedia_conf_replace_port');
+  late final _pjmedia_conf_replace_port = _pjmedia_conf_replace_portPtr
+      .asFunction<
+        int Function(
+          ffi.Pointer<pjmedia_conf>,
+          ffi.Pointer<pj_pool_t>,
+          int,
+          ffi.Pointer<pjmedia_port>,
+        )
+      >();
+
   /// Register the callback to be called when a port operation has been
   /// completed.
   ///
   /// The callback will most likely be called from media threads,
   /// thus application must not perform long/blocking processing in this callback.
+  ///
+  /// The application data specified in pjmedia_conf_param::user_data is
+  /// passed to the callback in pjmedia_conf_op_info::user_data.
   ///
   /// @param conf          The conference bridge.
   /// @param cb            Callback to be called. Set this to NULL to unregister
@@ -40013,7 +40489,7 @@ class PjsipBindings {
   /// @param frame         Pointer to frame buffer to be stored in the jitter
   /// buffer.
   /// @param size          The frame size.
-  /// @param frame_seq     The frame sequence number.
+  /// @param frame_seq     The frame sequence number, must not be negative.
   void pjmedia_jbuf_put_frame(
     ffi.Pointer<pjmedia_jbuf> jb,
     ffi.Pointer<ffi.Void> frame,
@@ -40059,7 +40535,7 @@ class PjsipBindings {
   /// exactly start and end at the octet boundary, so this
   /// field may be used for specifying start & end bit
   /// offset.
-  /// @param frame_seq     The frame sequence number.
+  /// @param frame_seq     The frame sequence number, must not be negative.
   /// @param discarded     Flag whether the frame is discarded by jitter buffer.
   void pjmedia_jbuf_put_frame2(
     ffi.Pointer<pjmedia_jbuf> jb,
@@ -40119,7 +40595,7 @@ class PjsipBindings {
   /// exactly start and end at the octet boundary, so this
   /// field may be used for specifying start & end bit
   /// offset.
-  /// @param frame_seq     The frame sequence number.
+  /// @param frame_seq     The frame sequence number, must not be negative.
   /// @param frame_ts      The frame timestamp.
   /// @param discarded     Flag whether the frame is discarded by jitter buffer.
   void pjmedia_jbuf_put_frame3(
@@ -42791,6 +43267,55 @@ class PjsipBindings {
         void Function(ffi.Pointer<pjmedia_rtcp_session>, int, int, int, int)
       >();
 
+  /// Call this function everytime an RTP packet is received to let the RTCP
+  /// session do its internal calculations. Same as pjmedia_rtcp_rx_rtp2(),
+  /// with the parameters in a struct.
+  ///
+  /// @param session   The session.
+  /// @param prm       The parameters.
+  void pjmedia_rtcp_rx_rtp3(
+    ffi.Pointer<pjmedia_rtcp_session> session,
+    ffi.Pointer<pjmedia_rtcp_rx_rtp_param> prm,
+  ) {
+    return _pjmedia_rtcp_rx_rtp3(session, prm);
+  }
+
+  late final _pjmedia_rtcp_rx_rtp3Ptr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Pointer<pjmedia_rtcp_session>,
+            ffi.Pointer<pjmedia_rtcp_rx_rtp_param>,
+          )
+        >
+      >('pjmedia_rtcp_rx_rtp3');
+  late final _pjmedia_rtcp_rx_rtp3 = _pjmedia_rtcp_rx_rtp3Ptr
+      .asFunction<
+        void Function(
+          ffi.Pointer<pjmedia_rtcp_session>,
+          ffi.Pointer<pjmedia_rtcp_rx_rtp_param>,
+        )
+      >();
+
+  /// Initialize pjmedia_rtcp_rx_rtp_param with default values.
+  ///
+  /// @param prm       The parameters.
+  void pjmedia_rtcp_rx_rtp_param_default(
+    ffi.Pointer<pjmedia_rtcp_rx_rtp_param> prm,
+  ) {
+    return _pjmedia_rtcp_rx_rtp_param_default(prm);
+  }
+
+  late final _pjmedia_rtcp_rx_rtp_param_defaultPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(ffi.Pointer<pjmedia_rtcp_rx_rtp_param>)
+        >
+      >('pjmedia_rtcp_rx_rtp_param_default');
+  late final _pjmedia_rtcp_rx_rtp_param_default =
+      _pjmedia_rtcp_rx_rtp_param_defaultPtr
+          .asFunction<void Function(ffi.Pointer<pjmedia_rtcp_rx_rtp_param>)>();
+
   /// Initialize RTCP session setting.
   ///
   /// @param settings          The RTCP session setting to be initialized.
@@ -44415,6 +44940,25 @@ class PjsipBindings {
         )
       >();
 
+  /// Cancel the pending local answer and return to remote-offer state.
+  /// The negotiator must be in PJMEDIA_SDP_NEG_STATE_WAIT_NEGO state with
+  /// a local answer.
+  ///
+  /// @param neg           The negotiator.
+  ///
+  /// @return              PJ_SUCCESS or the appropriate error code.
+  int pjmedia_sdp_neg_cancel_local_answer(ffi.Pointer<pjmedia_sdp_neg> neg) {
+    return _pjmedia_sdp_neg_cancel_local_answer(neg);
+  }
+
+  late final _pjmedia_sdp_neg_cancel_local_answerPtr =
+      _lookup<
+        ffi.NativeFunction<pj_status_t Function(ffi.Pointer<pjmedia_sdp_neg>)>
+      >('pjmedia_sdp_neg_cancel_local_answer');
+  late final _pjmedia_sdp_neg_cancel_local_answer =
+      _pjmedia_sdp_neg_cancel_local_answerPtr
+          .asFunction<int Function(ffi.Pointer<pjmedia_sdp_neg>)>();
+
   /// Cancel any pending offer, whether the offer is initiated by local or
   /// remote, and move negotiator state back to previous stable state
   /// (PJMEDIA_SDP_NEG_STATE_DONE). The negotiator must be in
@@ -45066,6 +45610,41 @@ class PjsipBindings {
             )
           >();
 
+  /// Enable SDP passthrough mode for a signalling-plane application.
+  ///
+  /// Codec/PT negotiation and media-line rewriting are skipped, while the
+  /// negotiator retains its normal state handling and stack-managed "o=" line.
+  /// Answers must have the same media-line count as their offers; negotiation
+  /// fails with PJMEDIA_SDPNEG_EMISMEDIA otherwise.
+  /// Local re-offers must retain at least the active SDP's media-line count;
+  /// shortened re-offers fail with PJMEDIA_SDPNEG_EMISMEDIA.
+  /// Local answers must be supplied explicitly; set_local_answer() with a
+  /// NULL local SDP returns PJ_EINVAL instead of reusing previous SDP.
+  /// Set this once for the negotiator lifetime.
+  ///
+  /// @param neg           The SDP negotiator instance.
+  /// @param passthrough   PJ_TRUE to enable passthrough mode, PJ_FALSE to
+  /// disable it (default is disabled).
+  ///
+  /// @return              PJ_SUCCESS on success, or PJ_EINVAL if \a neg is
+  /// NULL.
+  int pjmedia_sdp_neg_set_passthrough(
+    ffi.Pointer<pjmedia_sdp_neg> neg,
+    int passthrough,
+  ) {
+    return _pjmedia_sdp_neg_set_passthrough(neg, passthrough);
+  }
+
+  late final _pjmedia_sdp_neg_set_passthroughPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(ffi.Pointer<pjmedia_sdp_neg>, pj_bool_t)
+        >
+      >('pjmedia_sdp_neg_set_passthrough');
+  late final _pjmedia_sdp_neg_set_passthrough =
+      _pjmedia_sdp_neg_set_passthroughPtr
+          .asFunction<int Function(ffi.Pointer<pjmedia_sdp_neg>, int)>();
+
   /// This specifies the behavior of the SDP negotiator when responding to an
   /// offer, whether it should rather use the codec preference as set by
   /// remote, or should it rather use the codec preference as specified by
@@ -45526,7 +46105,10 @@ class PjsipBindings {
   ///
   /// @param sdp       The SDP session descriptor to validate.
   /// @param strict    Flag whether the check should be strict, i.e: allow
-  /// media without connection line when port is zero.
+  /// media without connection line when port is zero. Note
+  /// that this relaxation, along with the format and rtpmap
+  /// checks, is not applied to bundle-only media, as such
+  /// media is not disabled despite having zero port.
   ///
   /// @return          PJ_SUCCESS on success.
   int pjmedia_sdp_validate2(ffi.Pointer<pjmedia_sdp_session> sdp, int strict) {
@@ -48308,6 +48890,120 @@ class PjsipBindings {
       >('pjmedia_strerror');
   late final _pjmedia_strerror = _pjmedia_strerrorPtr
       .asFunction<pj_str_t Function(int, ffi.Pointer<ffi.Char>, int)>();
+
+  /// Create a media port that watches the audio stream for the simultaneous
+  /// presence (AND) of \a n_freqs frequencies and fires \a cb the first time the
+  /// combined tone is sustained for PJMEDIA_TONE_DETECT_DEBOUNCE_FRAMES
+  /// consecutive frames (≈60ms at the default 20ms ptime; scales with the
+  /// configured \a samples_per_frame and \a clock_rate).
+  ///
+  /// The port consumes frames (put_frame) but does not produce them; it can be
+  /// connected to a conference bridge as a sink in place of a recorder.
+  ///
+  /// @param pool              Pool whose factory creates the port's own pool.
+  /// Destroy the port with pjmedia_port_destroy().
+  /// @param clock_rate        The sampling rate (Hz).
+  /// @param channel_count     Conf bridge channel count, accepted but ignored:
+  /// the detector always runs as mono internally and
+  /// relies on pjmedia_conf_add_port() to downmix.
+  /// @param samples_per_frame Number of samples per frame.
+  /// @param bits_per_sample   Must be 16.
+  /// @param freqs             Array of frequencies (Hz) to watch.
+  /// @param n_freqs           Number of frequencies (1..PJMEDIA_TONE_DETECT_MAX_FREQS).
+  /// @param p_port            Receives the created port.
+  /// @param cb                Callback fired on first sustained detection.
+  /// Delivered via the pjmedia event mechanism, so it
+  /// runs on the pjmedia event thread (not the conf
+  /// bridge worker). The event pointer references
+  /// internal storage and is valid only for the
+  /// duration of the callback; do not retain it.
+  /// @param usr_data          Opaque user data passed back to \a cb.
+  ///
+  /// @return                  PJ_SUCCESS on success.
+  int pjmedia_tone_detector_port_create(
+    ffi.Pointer<pj_pool_t> pool,
+    int clock_rate,
+    int channel_count,
+    int samples_per_frame,
+    int bits_per_sample,
+    ffi.Pointer<ffi.UnsignedInt> freqs,
+    int n_freqs,
+    ffi.Pointer<ffi.Pointer<pjmedia_port>> p_port,
+    ffi.Pointer<
+      ffi.NativeFunction<
+        ffi.Void Function(
+          ffi.Pointer<pjmedia_port> port,
+          ffi.Pointer<ffi.Void> usr_data,
+          ffi.Pointer<pjmedia_tone_detect_event> event,
+        )
+      >
+    >
+    cb,
+    ffi.Pointer<ffi.Void> usr_data,
+  ) {
+    return _pjmedia_tone_detector_port_create(
+      pool,
+      clock_rate,
+      channel_count,
+      samples_per_frame,
+      bits_per_sample,
+      freqs,
+      n_freqs,
+      p_port,
+      cb,
+      usr_data,
+    );
+  }
+
+  late final _pjmedia_tone_detector_port_createPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            ffi.Pointer<pj_pool_t>,
+            ffi.UnsignedInt,
+            ffi.UnsignedInt,
+            ffi.UnsignedInt,
+            ffi.UnsignedInt,
+            ffi.Pointer<ffi.UnsignedInt>,
+            ffi.UnsignedInt,
+            ffi.Pointer<ffi.Pointer<pjmedia_port>>,
+            ffi.Pointer<
+              ffi.NativeFunction<
+                ffi.Void Function(
+                  ffi.Pointer<pjmedia_port> port,
+                  ffi.Pointer<ffi.Void> usr_data,
+                  ffi.Pointer<pjmedia_tone_detect_event> event,
+                )
+              >
+            >,
+            ffi.Pointer<ffi.Void>,
+          )
+        >
+      >('pjmedia_tone_detector_port_create');
+  late final _pjmedia_tone_detector_port_create =
+      _pjmedia_tone_detector_port_createPtr
+          .asFunction<
+            int Function(
+              ffi.Pointer<pj_pool_t>,
+              int,
+              int,
+              int,
+              int,
+              ffi.Pointer<ffi.UnsignedInt>,
+              int,
+              ffi.Pointer<ffi.Pointer<pjmedia_port>>,
+              ffi.Pointer<
+                ffi.NativeFunction<
+                  ffi.Void Function(
+                    ffi.Pointer<pjmedia_port> port,
+                    ffi.Pointer<ffi.Void> usr_data,
+                    ffi.Pointer<pjmedia_tone_detect_event> event,
+                  )
+                >
+              >,
+              ffi.Pointer<ffi.Void>,
+            )
+          >();
 
   /// Create an instance of tone generator with the specified parameters.
   /// When the tone generator is first created, it will be loaded with the
@@ -54573,7 +55269,13 @@ class PjsipBindings {
   /// @param inv           The invite session.
   /// @param rdata         Incoming PRACK request.
   ///
-  /// @return              PJ_SUCCESS on successful.
+  /// @return              PJ_SUCCESS if the PRACK acknowledges the pending
+  /// reliable response, PJ_EIGNORED if it acknowledges
+  /// one that is no longer pending, or
+  /// PJSIP_ERRNO_FROM_SIP_STATUS() of the status code to
+  /// reject it with: 400 if the RAck header is missing,
+  /// 481 if it matches no reliable provisional response
+  /// sent.
   int pjsip_100rel_on_rx_prack(
     ffi.Pointer<pjsip_inv_session> inv,
     ffi.Pointer<pjsip_rx_data> rdata$1,
@@ -54938,9 +55640,8 @@ class PjsipBindings {
       >();
 
   /// Inform the authentication session that the application has chosen to
-  /// abandon the pending authentication challenge.  The token is invalidated
-  /// before abandon_impl is called, so any subsequent call to
-  /// pjsip_auth_clt_async_send_req() with the same token will return PJ_EINVAL.
+  /// abandon the pending authentication challenge.  The token is consumed, as
+  /// with #pjsip_auth_clt_async_send_req(), and must not be used again.
   ///
   /// If the token's abandon_impl field is non-NULL it will be invoked so that
   /// the SIP module can perform cleanup (e.g. terminate the SIP session or
@@ -54950,8 +55651,8 @@ class PjsipBindings {
   /// @param token         The token that was passed to the application's
   /// challenge callback.
   ///
-  /// @return              PJ_SUCCESS, or PJ_EINVAL if the token is no longer
-  /// valid (already used or already abandoned).
+  /// @return              PJ_SUCCESS, or PJ_EINVAL if the token is found to
+  /// be invalid.
   int pjsip_auth_clt_async_abandon(
     ffi.Pointer<pjsip_auth_clt_sess> sess,
     ffi.Pointer<ffi.Void> token,
@@ -55061,9 +55762,15 @@ class PjsipBindings {
   /// only used when the application has configured the authentication client to
   /// handle authentication manually.
   ///
-  /// The token is single-use: after this call (regardless of success or
-  /// failure), the token is invalidated and any subsequent call with the same
-  /// token will return PJ_EINVAL.
+  /// The token is single-use: once it is found to be valid, this call
+  /// consumes it and the request whether it succeeds or fails, so the
+  /// application must not pass the token to this function or to
+  /// #pjsip_auth_clt_async_abandon() again. Its memory may already be
+  /// released, e.g. when the challenged transaction has terminated.
+  ///
+  /// If the session has lost its asynchronous settings since the challenge,
+  /// e.g. it was reset because its owner was deleted, the request is not sent
+  /// and the token is abandoned as with #pjsip_auth_clt_async_abandon().
   ///
   /// If application sends the new request with authentication response
   /// from outside the callback, application must maintain the validity of the
@@ -55076,8 +55783,11 @@ class PjsipBindings {
   /// @param token         The token associated with the asynchronous request.
   /// @param new_request   The new request to be sent.
   ///
-  /// @return              PJ_SUCCESS on success, or PJ_EINVAL if the token
-  /// has already been consumed or is invalid.
+  /// @return              PJ_SUCCESS on success, PJ_EINVAL if the token is
+  /// found to be invalid, PJ_EINVALIDOP if the session
+  /// has lost its asynchronous settings, or an error
+  /// from the owner of the session, e.g. PJ_ECANCELLED
+  /// when the request is no longer wanted.
   int pjsip_auth_clt_async_send_req(
     ffi.Pointer<pjsip_auth_clt_sess> sess,
     ffi.Pointer<ffi.Void> token,
@@ -55105,10 +55815,13 @@ class PjsipBindings {
         )
       >();
 
-  /// Clone client initialization session.
+  /// Clone client initialization session. The clone shares the parent
+  /// session of the original, if any.
   ///
   /// @param pool          Pool to use.
-  /// @param sess          Structure to put the duplicated session.
+  /// @param sess          Structure to put the duplicated session. It is
+  /// initialized here; a session initialized earlier
+  /// must be deinitialized first, or its lock leaks.
   /// @param rhs           The client session to be cloned.
   ///
   /// @return              PJ_SUCCESS on success;
@@ -55190,6 +55903,10 @@ class PjsipBindings {
   /// Initialize client authentication session data structure, and set the
   /// session to use pool for its subsequent memory allocation. The argument
   /// options should be set to zero for this PJSIP version.
+  ///
+  /// The session owns a lock created here and released by
+  /// pjsip_auth_clt_deinit(), so a session must be deinitialized before it
+  /// is initialized again.
   ///
   /// @param sess          The client authentication session.
   /// @param endpt         Endpoint where this session belongs.
@@ -55395,7 +56112,9 @@ class PjsipBindings {
   /// dialogs.
   ///
   /// @param sess          Session that will be delegating the requests.
-  /// @param p             Parent that will be shared.
+  /// @param p             Parent that will be shared. It must have been
+  /// initialized with pjsip_auth_clt_init(), which
+  /// creates the lock that serializes operations on it.
   ///
   /// @return              PJ_SUCCESS on success.
   int pjsip_auth_clt_set_parent(
@@ -59493,7 +60212,9 @@ class PjsipBindings {
   /// @param tags      Array of tags describing the capabilities or extensions
   /// to be added to the appropriate header.
   ///
-  /// @return          PJ_SUCCESS on success.
+  /// @return          PJ_SUCCESS on success, PJ_ETOOMANY if the header has no
+  /// room for all the tags (none of them is added then), or
+  /// the appropriate error code on other failures.
   int pjsip_endpt_add_capability(
     ffi.Pointer<pjsip_endpoint> endpt,
     ffi.Pointer<pjsip_module> mod,
@@ -59586,6 +60307,26 @@ class PjsipBindings {
       .asFunction<
         void Function(ffi.Pointer<pjsip_endpoint>, ffi.Pointer<pj_timer_entry>)
       >();
+
+  /// Clear all failed server marks, including the ones set by the application,
+  /// e.g: after the local network has changed. The requests sent before this
+  /// are not sent to another server when they fail, and their failures are not
+  /// remembered, as they may have been sent on the previous network.
+  ///
+  /// @param endpt         The SIP endpoint instance.
+  ///
+  /// @return              PJ_SUCCESS on success.
+  int pjsip_endpt_clear_failed_servers(ffi.Pointer<pjsip_endpoint> endpt) {
+    return _pjsip_endpt_clear_failed_servers(endpt);
+  }
+
+  late final _pjsip_endpt_clear_failed_serversPtr =
+      _lookup<
+        ffi.NativeFunction<pj_status_t Function(ffi.Pointer<pjsip_endpoint>)>
+      >('pjsip_endpt_clear_failed_servers');
+  late final _pjsip_endpt_clear_failed_servers =
+      _pjsip_endpt_clear_failed_serversPtr
+          .asFunction<int Function(ffi.Pointer<pjsip_endpoint>)>();
 
   /// Create an instance of SIP endpoint from the specified pool factory.
   /// The pool factory reference then will be kept by the endpoint, so that
@@ -60193,6 +60934,56 @@ class PjsipBindings {
   late final _pjsip_endpt_dump = _pjsip_endpt_dumpPtr
       .asFunction<void Function(ffi.Pointer<pjsip_endpoint>, int)>();
 
+  /// Internal API for the stateful send, see
+  /// #pjsip_resolver_failed_servers_gen().
+  int pjsip_endpt_failed_servers_gen(ffi.Pointer<pjsip_endpoint> endpt) {
+    return _pjsip_endpt_failed_servers_gen(endpt);
+  }
+
+  late final _pjsip_endpt_failed_servers_genPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.UnsignedInt Function(ffi.Pointer<pjsip_endpoint>)
+        >
+      >('pjsip_endpt_failed_servers_gen');
+  late final _pjsip_endpt_failed_servers_gen =
+      _pjsip_endpt_failed_servers_genPtr
+          .asFunction<int Function(ffi.Pointer<pjsip_endpoint>)>();
+
+  /// Ask to follow the transport of a request about to be sent with
+  /// #pjsip_endpt_send_request() or #pjsip_endpt_send_request2(), so that
+  /// #pjsip_endpt_get_request_transport() tells it. This costs a lock at each
+  /// send of the request, so it is not done by default.
+  ///
+  /// @param endpt     The endpoint instance.
+  /// @param tdata     The request.
+  ///
+  /// @return          PJ_SUCCESS on success.
+  int pjsip_endpt_follow_request_transport(
+    ffi.Pointer<pjsip_endpoint> endpt,
+    ffi.Pointer<pjsip_tx_data> tdata,
+  ) {
+    return _pjsip_endpt_follow_request_transport(endpt, tdata);
+  }
+
+  late final _pjsip_endpt_follow_request_transportPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            ffi.Pointer<pjsip_endpoint>,
+            ffi.Pointer<pjsip_tx_data>,
+          )
+        >
+      >('pjsip_endpt_follow_request_transport');
+  late final _pjsip_endpt_follow_request_transport =
+      _pjsip_endpt_follow_request_transportPtr
+          .asFunction<
+            int Function(
+              ffi.Pointer<pjsip_endpoint>,
+              ffi.Pointer<pjsip_tx_data>,
+            )
+          >();
+
   /// Get the value of the specified capability header field.
   ///
   /// @param endpt     The endpoint.
@@ -60231,6 +61022,30 @@ class PjsipBindings {
           int,
           ffi.Pointer<pj_str_t>,
         )
+      >();
+
+  /// Get the external resolver implementation set with
+  /// #pjsip_endpt_set_ext_resolver().
+  ///
+  /// @param endpt         The SIP endpoint instance.
+  ///
+  /// @return              The external resolver implementation, or NULL when
+  /// none is set.
+  ffi.Pointer<pjsip_ext_resolver> pjsip_endpt_get_ext_resolver(
+    ffi.Pointer<pjsip_endpoint> endpt,
+  ) {
+    return _pjsip_endpt_get_ext_resolver(endpt);
+  }
+
+  late final _pjsip_endpt_get_ext_resolverPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Pointer<pjsip_ext_resolver> Function(ffi.Pointer<pjsip_endpoint>)
+        >
+      >('pjsip_endpt_get_ext_resolver');
+  late final _pjsip_endpt_get_ext_resolver = _pjsip_endpt_get_ext_resolverPtr
+      .asFunction<
+        ffi.Pointer<pjsip_ext_resolver> Function(ffi.Pointer<pjsip_endpoint>)
       >();
 
   /// Get ioqueue instance.
@@ -60277,6 +61092,46 @@ class PjsipBindings {
       _pjsip_endpt_get_request_headersPtr
           .asFunction<
             ffi.Pointer<pjsip_hdr> Function(ffi.Pointer<pjsip_endpoint>)
+          >();
+
+  /// Get the transport a followed request, see
+  /// #pjsip_endpt_follow_request_transport(), is on while it is pending: the
+  /// one of the latest attempt, also once the transport has moved on to
+  /// another address by itself. The transport is kept alive until the
+  /// callback, so the pointer may be used as long as the callback can't run,
+  /// e.g: under a lock the callback takes. It is NULL until the request has
+  /// been sent, e.g: while the destination is being resolved, after the
+  /// callback, for a request that is not followed, and after
+  /// #pjsip_endpt_release_request_transport() until the transport changes or
+  /// the request is sent again.
+  ///
+  /// @param endpt     The endpoint instance.
+  /// @param tdata     The request.
+  ///
+  /// @return          The transport, or NULL.
+  ffi.Pointer<pjsip_transport> pjsip_endpt_get_request_transport(
+    ffi.Pointer<pjsip_endpoint> endpt,
+    ffi.Pointer<pjsip_tx_data> tdata,
+  ) {
+    return _pjsip_endpt_get_request_transport(endpt, tdata);
+  }
+
+  late final _pjsip_endpt_get_request_transportPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Pointer<pjsip_transport> Function(
+            ffi.Pointer<pjsip_endpoint>,
+            ffi.Pointer<pjsip_tx_data>,
+          )
+        >
+      >('pjsip_endpt_get_request_transport');
+  late final _pjsip_endpt_get_request_transport =
+      _pjsip_endpt_get_request_transportPtr
+          .asFunction<
+            ffi.Pointer<pjsip_transport> Function(
+              ffi.Pointer<pjsip_endpoint>,
+              ffi.Pointer<pjsip_tx_data>,
+            )
           >();
 
   /// Get the DNS resolver being used by the SIP resolver.
@@ -60461,6 +61316,34 @@ class PjsipBindings {
         )
       >();
 
+  /// Check whether a server address is marked as failed. Please see
+  /// #pjsip_resolver_set_server_failed() for more info.
+  ///
+  /// @param endpt         The SIP endpoint instance.
+  /// @param addr          The server address.
+  ///
+  /// @return              PJ_TRUE if the address is marked as failed.
+  int pjsip_endpt_is_server_failed(
+    ffi.Pointer<pjsip_endpoint> endpt,
+    ffi.Pointer<pj_sockaddr_t> addr,
+  ) {
+    return _pjsip_endpt_is_server_failed(endpt, addr);
+  }
+
+  late final _pjsip_endpt_is_server_failedPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_bool_t Function(
+            ffi.Pointer<pjsip_endpoint>,
+            ffi.Pointer<pj_sockaddr_t>,
+          )
+        >
+      >('pjsip_endpt_is_server_failed');
+  late final _pjsip_endpt_is_server_failed = _pjsip_endpt_is_server_failedPtr
+      .asFunction<
+        int Function(ffi.Pointer<pjsip_endpoint>, ffi.Pointer<pj_sockaddr_t>)
+      >();
+
   /// Log an error.
   void pjsip_endpt_log_error(
     ffi.Pointer<pjsip_endpoint> endpt,
@@ -60616,6 +61499,40 @@ class PjsipBindings {
       .asFunction<
         void Function(ffi.Pointer<pjsip_endpoint>, ffi.Pointer<pj_pool_t>)
       >();
+
+  /// Stop reporting the transport of a followed request, see
+  /// #pjsip_endpt_get_request_transport(), until it moves to another one or
+  /// the request is sent again, e.g: once the application has shut the
+  /// transport down.
+  ///
+  /// @param endpt     The endpoint instance.
+  /// @param tdata     The request.
+  ///
+  /// @return          PJ_SUCCESS on success.
+  int pjsip_endpt_release_request_transport(
+    ffi.Pointer<pjsip_endpoint> endpt,
+    ffi.Pointer<pjsip_tx_data> tdata,
+  ) {
+    return _pjsip_endpt_release_request_transport(endpt, tdata);
+  }
+
+  late final _pjsip_endpt_release_request_transportPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            ffi.Pointer<pjsip_endpoint>,
+            ffi.Pointer<pjsip_tx_data>,
+          )
+        >
+      >('pjsip_endpt_release_request_transport');
+  late final _pjsip_endpt_release_request_transport =
+      _pjsip_endpt_release_request_transportPtr
+          .asFunction<
+            int Function(
+              ffi.Pointer<pjsip_endpoint>,
+              ffi.Pointer<pjsip_tx_data>,
+            )
+          >();
 
   /// Asynchronously resolve a SIP target host or domain according to rule
   /// specified in RFC 3263 (Locating SIP Servers). When the resolving operation
@@ -61028,6 +61945,19 @@ class PjsipBindings {
   /// requests outside a dialog. To send a request within a dialog, application
   /// should use #pjsip_dlg_send_request instead.
   ///
+  /// When pjsip_cfg()->endpt.server_failover is enabled and the server answers
+  /// 503, or there is no response at all because of a timeout or a transport
+  /// error, the request is sent again as a new transaction to the next address
+  /// the destination resolves to, as described in RFC 3263 section 4.3.
+  /// Addresses already tried are skipped, and so are the ones marked as failed
+  /// while others are left, see #pjsip_endpt_set_server_failed(). The callback
+  /// only gets the result of the last attempt. This is not done for INVITE
+  /// and CANCEL, or for a request bound to a connection with a transport
+  /// selector. Note that a server that doesn't answer may still have got the
+  /// request, e.g: when its answer is lost, so the request may reach two
+  /// servers. Until the callback, #pjsip_endpt_get_request_transport() tells
+  /// the transport of the latest attempt, when asked for beforehand.
+  ///
   /// @param endpt     The endpoint instance.
   /// @param tdata     The transmit data to be sent.
   /// @param timeout   Optional timeout for final response to be received, or -1
@@ -61073,6 +62003,89 @@ class PjsipBindings {
           int,
           ffi.Pointer<ffi.Void>,
           pjsip_endpt_send_callback,
+        )
+      >();
+
+  /// Variant of #pjsip_endpt_send_request() which can also return the
+  /// transaction created to send the request. Application may use the
+  /// transaction, for example, to terminate the request before any response
+  /// is received, e.g. to stop the retransmissions of an out-of-dialog request
+  /// such as OPTIONS. Note that terminating the transaction only abandons the
+  /// request locally, nothing is sent to the network, as CANCEL is not
+  /// applicable to non-INVITE requests (see RFC 3261 section 9.1).
+  ///
+  /// To terminate the transaction, application should use
+  /// #pjsip_tsx_terminate_async() or #pjsip_tsx_terminate_async2(), which are
+  /// safe to be called from any thread, including from within the callback
+  /// \a cb itself. Terminating an already completed transaction is harmless.
+  ///
+  /// Note that unlike the \a p_tsx output of #pjsip_endpt_respond(), which is
+  /// returned without any reference added, the transaction returned by this
+  /// function has its reference counter incremented, so application must
+  /// release it once it no longer needs the transaction.
+  ///
+  /// @param endpt     The endpoint instance.
+  /// @param tdata     The transmit data to be sent.
+  /// @param timeout   Optional timeout for final response to be received, or -1
+  /// if the transaction should not have a timeout restriction.
+  /// The value is in miliseconds. Note that this is not
+  /// implemented yet, so application needs to use its own timer
+  /// to handle timeout.
+  /// @param token     Optional token to be associated with the transaction, and
+  /// to be passed to the callback.
+  /// @param cb        Optional callback to be called when the transaction has
+  /// received a final response. The callback will be called with
+  /// the previously registered token and the event that triggers
+  /// the completion of the transaction.
+  /// @param p_tsx     Optional pointer to receive the transaction which was
+  /// created to send the request. On failure it will be set
+  /// to NULL, on success to the transaction with its
+  /// reference counter incremented, so application must
+  /// release it using pj_grp_lock_dec_ref(tsx->grp_lock) once
+  /// it no longer needs the transaction. The reference is
+  /// handed over only after this function returns PJ_SUCCESS,
+  /// so it must not be released from within the callback
+  /// \a cb, which may be called before this function returns,
+  /// i.e. the transaction may already be completed by the time
+  /// application inspects this argument. The transaction is
+  /// also available in the event given to the callback.
+  /// When this is set, the request is not sent to the next
+  /// address on failure.
+  ///
+  /// @return          PJ_SUCCESS, or the appropriate error code.
+  int pjsip_endpt_send_request2(
+    ffi.Pointer<pjsip_endpoint> endpt,
+    ffi.Pointer<pjsip_tx_data> tdata,
+    int timeout,
+    ffi.Pointer<ffi.Void> token,
+    pjsip_endpt_send_callback cb,
+    ffi.Pointer<ffi.Pointer<pjsip_transaction>> p_tsx,
+  ) {
+    return _pjsip_endpt_send_request2(endpt, tdata, timeout, token, cb, p_tsx);
+  }
+
+  late final _pjsip_endpt_send_request2Ptr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            ffi.Pointer<pjsip_endpoint>,
+            ffi.Pointer<pjsip_tx_data>,
+            pj_int32_t,
+            ffi.Pointer<ffi.Void>,
+            pjsip_endpt_send_callback,
+            ffi.Pointer<ffi.Pointer<pjsip_transaction>>,
+          )
+        >
+      >('pjsip_endpt_send_request2');
+  late final _pjsip_endpt_send_request2 = _pjsip_endpt_send_request2Ptr
+      .asFunction<
+        int Function(
+          ffi.Pointer<pjsip_endpoint>,
+          ffi.Pointer<pjsip_tx_data>,
+          int,
+          ffi.Pointer<ffi.Void>,
+          pjsip_endpt_send_callback,
+          ffi.Pointer<ffi.Pointer<pjsip_transaction>>,
         )
       >();
 
@@ -61297,6 +62310,75 @@ class PjsipBindings {
       .asFunction<
         int Function(ffi.Pointer<pjsip_endpoint>, ffi.Pointer<pj_dns_resolver>)
       >();
+
+  /// Mark a server address as failed for the specified duration, or clear the
+  /// mark. Please see #pjsip_resolver_set_server_failed() for more info.
+  ///
+  /// @param endpt         The SIP endpoint instance.
+  /// @param addr          The server address.
+  /// @param duration      Number of seconds to keep the mark, at most 30 days,
+  /// or zero to clear it.
+  ///
+  /// @return              PJ_SUCCESS on success.
+  int pjsip_endpt_set_server_failed(
+    ffi.Pointer<pjsip_endpoint> endpt,
+    ffi.Pointer<pj_sockaddr_t> addr,
+    int duration,
+  ) {
+    return _pjsip_endpt_set_server_failed(endpt, addr, duration);
+  }
+
+  late final _pjsip_endpt_set_server_failedPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            ffi.Pointer<pjsip_endpoint>,
+            ffi.Pointer<pj_sockaddr_t>,
+            ffi.UnsignedInt,
+          )
+        >
+      >('pjsip_endpt_set_server_failed');
+  late final _pjsip_endpt_set_server_failed = _pjsip_endpt_set_server_failedPtr
+      .asFunction<
+        int Function(
+          ffi.Pointer<pjsip_endpoint>,
+          ffi.Pointer<pj_sockaddr_t>,
+          int,
+        )
+      >();
+
+  /// Internal API for the stateful send, see
+  /// #pjsip_resolver_set_server_failed_gen().
+  int pjsip_endpt_set_server_failed_gen(
+    ffi.Pointer<pjsip_endpoint> endpt,
+    ffi.Pointer<pj_sockaddr_t> addr,
+    int duration,
+    int gen,
+  ) {
+    return _pjsip_endpt_set_server_failed_gen(endpt, addr, duration, gen);
+  }
+
+  late final _pjsip_endpt_set_server_failed_genPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            ffi.Pointer<pjsip_endpoint>,
+            ffi.Pointer<pj_sockaddr_t>,
+            ffi.UnsignedInt,
+            ffi.UnsignedInt,
+          )
+        >
+      >('pjsip_endpt_set_server_failed_gen');
+  late final _pjsip_endpt_set_server_failed_gen =
+      _pjsip_endpt_set_server_failed_genPtr
+          .asFunction<
+            int Function(
+              ffi.Pointer<pjsip_endpoint>,
+              ffi.Pointer<pj_sockaddr_t>,
+              int,
+              int,
+            )
+          >();
 
   /// Internal API to signal that app has stopped its event handling loop.
   /// This can be useful for apps that want to add/remove modules and avoid
@@ -62665,7 +63747,9 @@ class PjsipBindings {
   /// resolving this host with server resolution procedure
   /// described in RFC 3263.
   ///
-  /// @return          PJ_SUCCESS, or the appropriate error code.
+  /// @return          PJ_SUCCESS, PJSIP_EINVALIDROUTEURI if the first Route
+  /// URI is not a SIP/SIPS URI, or the appropriate error
+  /// code.
   ///
   /// @see pjsip_process_route_set
   int pjsip_get_request_dest(
@@ -63358,6 +64442,26 @@ class PjsipBindings {
         )
       >();
 
+  /// Check whether a pending incoming INVITE without an SDP offer still needs
+  /// offer/answer negotiation. The caller must hold the dialog lock.
+  ///
+  /// @param inv           The invite session.
+  /// @return              PJ_TRUE if an unanswered offerless UAS INVITE has
+  /// not completed offer/answer negotiation.
+  int pjsip_inv_has_pending_offerless_invite(
+    ffi.Pointer<pjsip_inv_session> inv,
+  ) {
+    return _pjsip_inv_has_pending_offerless_invite(inv);
+  }
+
+  late final _pjsip_inv_has_pending_offerless_invitePtr =
+      _lookup<
+        ffi.NativeFunction<pj_bool_t Function(ffi.Pointer<pjsip_inv_session>)>
+      >('pjsip_inv_has_pending_offerless_invite');
+  late final _pjsip_inv_has_pending_offerless_invite =
+      _pjsip_inv_has_pending_offerless_invitePtr
+          .asFunction<int Function(ffi.Pointer<pjsip_inv_session>)>();
+
   /// Create the initial response message for the incoming INVITE request in
   /// rdata with status code st_code and optional status text st_text. Use
   /// #pjsip_inv_answer() to create subsequent response message.
@@ -63602,10 +64706,15 @@ class PjsipBindings {
 
   /// Set local offer or answer depending on negotiator state (it may also
   /// create a negotiator if it doesn't exist yet).
+  /// A new local offer is refused with PJ_EINVALIDOP while an outgoing
+  /// INVITE's offer/answer is incomplete, or an incoming INVITE's offer
+  /// remains unanswered. Answers to pending remote offers are allowed.
+  /// A NULL SDP cancels a staged local offer only if it has not been sent.
   ///
   /// @param inv           The invite session.
   /// @param sdp           The SDP description which will be set as
-  /// an offer/answer to remote.
+  /// an offer/answer to remote, or NULL to cancel an
+  /// unsent local offer.
   ///
   /// @return              PJ_SUCCESS if local offer/answer can be accepted by
   /// SDP negotiator.
@@ -63785,7 +64894,10 @@ class PjsipBindings {
   /// contact, it can specify the new contact in this
   /// argument; otherwise this argument must be NULL.
   /// @param offer         Offer to be sent to remote. This argument is
-  /// mandatory.
+  /// mandatory. In passthrough mode, if a local offer is
+  /// already staged, this must match the pending offer
+  /// except for the stack-managed origin line;
+  /// otherwise PJMEDIA_SDPNEG_EINSTATE is returned.
   /// @param p_tdata       Pointer to receive the UPDATE request message to
   /// be created.
   ///
@@ -64438,6 +65550,10 @@ class PjsipBindings {
           >();
 
   /// Create and start datagram loop transport.
+  ///
+  /// The transport is returned unreferenced, so it will be destroyed by the
+  /// idle timer once the last user releases it. Callers that keep the pointer
+  /// must call #pjsip_transport_add_ref() to hold it.
   ///
   /// @param endpt         The endpoint instance.
   /// @param transport     Pointer to receive the transport instance.
@@ -67537,7 +68653,9 @@ class PjsipBindings {
   /// resolving this host with server resolution procedure
   /// described in RFC 3263.
   ///
-  /// @return          PJ_SUCCESS, or the appropriate error code.
+  /// @return          PJ_SUCCESS, PJSIP_EINVALIDROUTEURI if the first Route
+  /// URI is not a SIP/SIPS URI, or the appropriate error
+  /// code.
   ///
   /// @see pjsip_get_request_addr
   int pjsip_process_route_set(
@@ -67661,7 +68779,10 @@ class PjsipBindings {
 
   /// Destroy client publication structure. If a publication transaction is
   /// in progress, then the structure will be deleted only after a final response
-  /// has been received, and in this case, the callback won't be called.
+  /// has been received, and in this case, the callback won't be called. A
+  /// callback that is already being delivered on another thread still
+  /// completes, so the token must stay valid until it returns. Queued requests
+  /// are released without being sent.
   ///
   /// @param pubc      The client publication structure.
   ///
@@ -67877,7 +68998,11 @@ class PjsipBindings {
   /// - PJ_EPENDING if request is queued, or
   /// - PJ_EBUSY if request is rejected because another PUBLISH
   /// request is in progress, or
-  /// - other status code to indicate the error.
+  /// - PJ_EGONE if the pubc has been destroyed, or
+  /// - other status code to indicate the error. The
+  /// callback has then already been called to report
+  /// it, so the application must not handle the
+  /// failure a second time.
   int pjsip_publishc_send(
     ffi.Pointer<pjsip_publishc> pubc,
     ffi.Pointer<pjsip_tx_data> tdata,
@@ -68369,6 +69494,9 @@ class PjsipBindings {
   /// pjsip_regc_destroye()).
   /// - if force is PJ_FALSE, the function will return PJ_EBUSY
   ///
+  /// A request reserved with #pjsip_regc_reserve() counts as a transaction in
+  /// progress.
+  ///
   /// @param regc      The client registration structure.
   /// @param force     Specify if the function must destroy the structure.
   ///
@@ -68386,7 +69514,41 @@ class PjsipBindings {
   late final _pjsip_regc_destroy2 = _pjsip_regc_destroy2Ptr
       .asFunction<int Function(ffi.Pointer<pjsip_regc>, int)>();
 
+  /// Destroy client registration structure as #pjsip_regc_destroy2() with
+  /// force set to PJ_FALSE, unless the registration has sent a request since
+  /// the one with the specified CSeq. Call it from the callback with the
+  /// \a cseq field of #pjsip_regc_cbparam to end the registration on a
+  /// failure: the check and the destroy are done at once, so a newer request,
+  /// which reports its own result, keeps the registration.
+  ///
+  /// @param regc      The client registration structure.
+  /// @param cseq      The \a cseq field of the callback parameter.
+  ///
+  /// @return          PJ_SUCCESS on success, or PJ_EBUSY if a request is in
+  /// progress or reserved, or has been sent since.
+  int pjsip_regc_destroy_if_latest(ffi.Pointer<pjsip_regc> regc, int cseq) {
+    return _pjsip_regc_destroy_if_latest(regc, cseq);
+  }
+
+  late final _pjsip_regc_destroy_if_latestPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(ffi.Pointer<pjsip_regc>, pj_int32_t)
+        >
+      >('pjsip_regc_destroy_if_latest');
+  late final _pjsip_regc_destroy_if_latest = _pjsip_regc_destroy_if_latestPtr
+      .asFunction<int Function(ffi.Pointer<pjsip_regc>, int)>();
+
   /// Get the authentication session used by this client registration.
+  ///
+  /// When the application handles a challenge asynchronously, the
+  /// authenticated request is not sent, and PJ_ECANCELLED is returned, if the
+  /// registration has sent or reserved another request since the challenge,
+  /// or has been destroyed and the request does not have an Expires header of
+  /// zero. In that case, and when such a challenge is abandoned, the callback
+  /// is not called: the newer request reports the result, or none after
+  /// destroy. The built-in handling of a challenge drops such a request the
+  /// same way.
   ///
   /// @param regc      The client registration structure.
   ///
@@ -68522,6 +69684,28 @@ class PjsipBindings {
         )
       >();
 
+  /// Check that the registration has not sent or reserved a request since the
+  /// one with the specified CSeq, i.e. that a result with this CSeq is the
+  /// latest one. Use #pjsip_regc_destroy_if_latest() instead to end the
+  /// registration on the result.
+  ///
+  /// @param regc      The client registration structure.
+  /// @param cseq      The \a cseq field of the callback parameter.
+  ///
+  /// @return          PJ_TRUE if no newer request has been sent or reserved.
+  int pjsip_regc_is_latest(ffi.Pointer<pjsip_regc> regc, int cseq) {
+    return _pjsip_regc_is_latest(regc, cseq);
+  }
+
+  late final _pjsip_regc_is_latestPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_bool_t Function(ffi.Pointer<pjsip_regc>, pj_int32_t)
+        >
+      >('pjsip_regc_is_latest');
+  late final _pjsip_regc_is_latest = _pjsip_regc_is_latestPtr
+      .asFunction<int Function(ffi.Pointer<pjsip_regc>, int)>();
+
   /// Create REGISTER request for the specified client registration structure.
   ///
   /// After successfull registration, application can inspect the contacts in
@@ -68582,9 +69766,69 @@ class PjsipBindings {
   late final _pjsip_regc_release_transport = _pjsip_regc_release_transportPtr
       .asFunction<int Function(ffi.Pointer<pjsip_regc>)>();
 
+  /// Reserve the client registration for the request \a tdata, so that
+  /// \a tdata is the next request sent with #pjsip_regc_send(). Until it is
+  /// sent, any other request, including the automatic refresh and a resend
+  /// after a 423 response, is refused with PJSIP_EBUSY, as if a transaction
+  /// were pending. The authentication of an earlier challenged request is
+  /// dropped without calling the callback.
+  ///
+  /// This lets the caller claim the registration and update its own state in
+  /// one hold of its own lock, and send after releasing that lock. The
+  /// registration never holds its lock while calling the callbacks, so this
+  /// function may be called with a lock that the callbacks also take.
+  ///
+  /// After a successful call, the caller must send \a tdata with
+  /// #pjsip_regc_send(). The reservation ends when that call returns,
+  /// whatever its result. If the registration is destroyed before that,
+  /// \a tdata is still sent if it is an un-REGISTER (Expires header of zero),
+  /// without calling the callback on its response. Otherwise it is not sent
+  /// and #pjsip_regc_send() returns PJ_ECANCELLED. The reservation holds a
+  /// reference to the registration and to \a tdata until then. If the send
+  /// fails before a transaction is created, the failure is also reported to
+  /// the callback, since the result of an earlier request may have been left
+  /// to this one.
+  ///
+  /// @param regc      The client registration structure.
+  /// @param tdata     The request created with #pjsip_regc_register(),
+  /// #pjsip_regc_unregister() or
+  /// #pjsip_regc_unregister_all(). If the function fails,
+  /// the caller still owns it.
+  ///
+  /// @return          PJ_SUCCESS, PJSIP_EBUSY if a transaction is pending or
+  /// another request is reserved, PJ_EINVALIDOP if the
+  /// registration has been destroyed while the caller holds
+  /// a reference to it (#pjsip_regc_add_ref()), or
+  /// PJ_EINVAL.
+  int pjsip_regc_reserve(
+    ffi.Pointer<pjsip_regc> regc,
+    ffi.Pointer<pjsip_tx_data> tdata,
+  ) {
+    return _pjsip_regc_reserve(regc, tdata);
+  }
+
+  late final _pjsip_regc_reservePtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            ffi.Pointer<pjsip_regc>,
+            ffi.Pointer<pjsip_tx_data>,
+          )
+        >
+      >('pjsip_regc_reserve');
+  late final _pjsip_regc_reserve = _pjsip_regc_reservePtr
+      .asFunction<
+        int Function(ffi.Pointer<pjsip_regc>, ffi.Pointer<pjsip_tx_data>)
+      >();
+
   /// Sends outgoing REGISTER request.
   /// The process will complete asynchronously, and application
   /// will be notified via the callback when the process completes.
+  ///
+  /// If another request is reserved with #pjsip_regc_reserve(), PJSIP_EBUSY
+  /// is returned. If the registration has been destroyed while a reference to
+  /// it is held, only an un-REGISTER (Expires header of zero) is still sent;
+  /// any other request is not sent and PJ_ECANCELLED is returned.
   ///
   /// @param regc      The client registration structure.
   /// @param tdata     Transmit data.
@@ -68992,8 +70236,7 @@ class PjsipBindings {
       .asFunction<int Function(ffi.Pointer<pjsip_regc>, int)>();
 
   /// Register header parser handler. The parser handler MUST follow the
-  /// specification of header parser handler function. New registration
-  /// overwrites previous registration with the same name.
+  /// specification of header parser handler function.
   ///
   /// @param hname         The header name.
   /// @param hshortname    The short header name or NULL.
@@ -69260,6 +70503,24 @@ class PjsipBindings {
         )
       >();
 
+  /// Clear all failed server marks, including the ones set by the application,
+  /// e.g: after the local network has changed.
+  ///
+  /// @param res       The SIP resolver engine.
+  ///
+  /// @return          PJ_SUCCESS on success.
+  int pjsip_resolver_clear_failed_servers(ffi.Pointer<pjsip_resolver_t> res) {
+    return _pjsip_resolver_clear_failed_servers(res);
+  }
+
+  late final _pjsip_resolver_clear_failed_serversPtr =
+      _lookup<
+        ffi.NativeFunction<pj_status_t Function(ffi.Pointer<pjsip_resolver_t>)>
+      >('pjsip_resolver_clear_failed_servers');
+  late final _pjsip_resolver_clear_failed_servers =
+      _pjsip_resolver_clear_failed_serversPtr
+          .asFunction<int Function(ffi.Pointer<pjsip_resolver_t>)>();
+
   /// Create SIP resolver engine. Note that this function is normally called
   /// internally by pjsip_endpoint instance.
   ///
@@ -69311,6 +70572,53 @@ class PjsipBindings {
   late final _pjsip_resolver_destroy = _pjsip_resolver_destroyPtr
       .asFunction<void Function(ffi.Pointer<pjsip_resolver_t>)>();
 
+  /// Internal API for the stateful send: the number of times the failed
+  /// servers were cleared.
+  int pjsip_resolver_failed_servers_gen(ffi.Pointer<pjsip_resolver_t> res) {
+    return _pjsip_resolver_failed_servers_gen(res);
+  }
+
+  late final _pjsip_resolver_failed_servers_genPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.UnsignedInt Function(ffi.Pointer<pjsip_resolver_t>)
+        >
+      >('pjsip_resolver_failed_servers_gen');
+  late final _pjsip_resolver_failed_servers_gen =
+      _pjsip_resolver_failed_servers_genPtr
+          .asFunction<int Function(ffi.Pointer<pjsip_resolver_t>)>();
+
+  /// Get the external resolver implementation of the SIP resolver engine.
+  ///
+  /// Note that application normally will use #pjsip_endpt_get_ext_resolver()
+  /// instead since it does not normally have access to the SIP resolver
+  /// instance.
+  ///
+  /// @param res       The SIP resolver engine.
+  ///
+  /// @return          The external resolver implementation (may be NULL)
+  ffi.Pointer<pjsip_ext_resolver> pjsip_resolver_get_ext_resolver(
+    ffi.Pointer<pjsip_resolver_t> res,
+  ) {
+    return _pjsip_resolver_get_ext_resolver(res);
+  }
+
+  late final _pjsip_resolver_get_ext_resolverPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Pointer<pjsip_ext_resolver> Function(
+            ffi.Pointer<pjsip_resolver_t>,
+          )
+        >
+      >('pjsip_resolver_get_ext_resolver');
+  late final _pjsip_resolver_get_ext_resolver =
+      _pjsip_resolver_get_ext_resolverPtr
+          .asFunction<
+            ffi.Pointer<pjsip_ext_resolver> Function(
+              ffi.Pointer<pjsip_resolver_t>,
+            )
+          >();
+
   /// Get the DNS resolver instance of the SIP resolver engine.
   ///
   /// Note that application normally will use #pjsip_endpt_get_resolver() instead
@@ -69335,6 +70643,38 @@ class PjsipBindings {
       .asFunction<
         ffi.Pointer<pj_dns_resolver> Function(ffi.Pointer<pjsip_resolver_t>)
       >();
+
+  /// Check whether a server address is marked as failed, see
+  /// #pjsip_resolver_set_server_failed().
+  ///
+  /// @param res       The SIP resolver engine.
+  /// @param addr      The server address.
+  ///
+  /// @return          PJ_TRUE if the address is marked as failed.
+  int pjsip_resolver_is_server_failed(
+    ffi.Pointer<pjsip_resolver_t> res,
+    ffi.Pointer<pj_sockaddr_t> addr,
+  ) {
+    return _pjsip_resolver_is_server_failed(res, addr);
+  }
+
+  late final _pjsip_resolver_is_server_failedPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_bool_t Function(
+            ffi.Pointer<pjsip_resolver_t>,
+            ffi.Pointer<pj_sockaddr_t>,
+          )
+        >
+      >('pjsip_resolver_is_server_failed');
+  late final _pjsip_resolver_is_server_failed =
+      _pjsip_resolver_is_server_failedPtr
+          .asFunction<
+            int Function(
+              ffi.Pointer<pjsip_resolver_t>,
+              ffi.Pointer<pj_sockaddr_t>,
+            )
+          >();
 
   /// Set the DNS external resolver implementation to use in the SIP resolver
   /// engine. Naturally when implementing its own resolver, application would not
@@ -69414,13 +70754,98 @@ class PjsipBindings {
         )
       >();
 
+  /// Mark a server address as failed for the specified duration, or clear the
+  /// mark. The mark applies to the IP address and port, whatever the transport
+  /// type. While marked, and while pjsip_cfg()->endpt.server_failover is
+  /// enabled, the address is listed after the other addresses when the
+  /// resolver resolves a target to it, and #pjsip_endpt_send_request() tries
+  /// it last when another server has failed. The order of the addresses
+  /// given by the external resolver, if any, is not changed, and an IP version
+  /// preference in the transport selector comes first.
+  ///
+  /// When pjsip_cfg()->endpt.server_failover is enabled, for requests sent with
+  /// #pjsip_endpt_send_request() the library marks an address that doesn't
+  /// answer, or answers 503 with Retry-After, or can't be sent to, e.g: its TCP
+  /// connection is refused, while another address answers. It clears the mark
+  /// when the address answers.
+  ///
+  /// Note that application normally will use #pjsip_endpt_set_server_failed()
+  /// instead.
+  ///
+  /// @param res       The SIP resolver engine.
+  /// @param addr      The server address.
+  /// @param duration  Number of seconds to keep the mark, at most 30 days, or
+  /// zero to clear it.
+  ///
+  /// @return          PJ_SUCCESS on success.
+  int pjsip_resolver_set_server_failed(
+    ffi.Pointer<pjsip_resolver_t> res,
+    ffi.Pointer<pj_sockaddr_t> addr,
+    int duration,
+  ) {
+    return _pjsip_resolver_set_server_failed(res, addr, duration);
+  }
+
+  late final _pjsip_resolver_set_server_failedPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            ffi.Pointer<pjsip_resolver_t>,
+            ffi.Pointer<pj_sockaddr_t>,
+            ffi.UnsignedInt,
+          )
+        >
+      >('pjsip_resolver_set_server_failed');
+  late final _pjsip_resolver_set_server_failed =
+      _pjsip_resolver_set_server_failedPtr
+          .asFunction<
+            int Function(
+              ffi.Pointer<pjsip_resolver_t>,
+              ffi.Pointer<pj_sockaddr_t>,
+              int,
+            )
+          >();
+
+  /// Internal API for the stateful send: mark a server as failed, unless the
+  /// failed servers were cleared since the request that failed was sent.
+  int pjsip_resolver_set_server_failed_gen(
+    ffi.Pointer<pjsip_resolver_t> res,
+    ffi.Pointer<pj_sockaddr_t> addr,
+    int duration,
+    int gen,
+  ) {
+    return _pjsip_resolver_set_server_failed_gen(res, addr, duration, gen);
+  }
+
+  late final _pjsip_resolver_set_server_failed_genPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            ffi.Pointer<pjsip_resolver_t>,
+            ffi.Pointer<pj_sockaddr_t>,
+            ffi.UnsignedInt,
+            ffi.UnsignedInt,
+          )
+        >
+      >('pjsip_resolver_set_server_failed_gen');
+  late final _pjsip_resolver_set_server_failed_gen =
+      _pjsip_resolver_set_server_failed_genPtr
+          .asFunction<
+            int Function(
+              ffi.Pointer<pjsip_resolver_t>,
+              ffi.Pointer<pj_sockaddr_t>,
+              int,
+              int,
+            )
+          >();
+
   /// Swap the request URI and strict route back to the original position
   /// before #pjsip_process_route_set() function is called. If no strict
   /// route URI was found by #pjsip_process_route_set(), this function will
   /// do nothing.
   ///
-  /// This function should only used internally by PJSIP client authentication
-  /// module.
+  /// This function should only used internally by PJSIP, e.g: by the client
+  /// authentication module.
   ///
   /// @param tdata     Transmit data containing request message.
   void pjsip_restore_strict_route_set(ffi.Pointer<pjsip_tx_data> tdata) {
@@ -69860,6 +71285,26 @@ class PjsipBindings {
   late final _pjsip_sip_uri_set_secure = _pjsip_sip_uri_set_securePtr
       .asFunction<void Function(ffi.Pointer<pjsip_sip_uri>, int)>();
 
+  /// Check whether a message body carries SIPREC metadata, either as a
+  /// single-part rs-metadata document or as a part of a multipart body
+  /// (RFC 7865 §5, RFC 7866 §7.1). Unlike pjsip_siprec_get_metadata(),
+  /// this function produces no log output and does not extract any data.
+  ///
+  /// @param body               The message body to inspect.
+  ///
+  /// @return                   PJ_TRUE if the body carries SIPREC metadata.
+  int pjsip_siprec_body_has_metadata(ffi.Pointer<pjsip_msg_body> body) {
+    return _pjsip_siprec_body_has_metadata(body);
+  }
+
+  late final _pjsip_siprec_body_has_metadataPtr =
+      _lookup<
+        ffi.NativeFunction<pj_bool_t Function(ffi.Pointer<pjsip_msg_body>)>
+      >('pjsip_siprec_body_has_metadata');
+  late final _pjsip_siprec_body_has_metadata =
+      _pjsip_siprec_body_has_metadataPtr
+          .asFunction<int Function(ffi.Pointer<pjsip_msg_body>)>();
+
   /// Find siprec metadata information from the message body
   /// with "rs-metadata" Content-Type.
   ///
@@ -69918,8 +71363,8 @@ class PjsipBindings {
   /// in the Require header and "+sip.src" parameter exist in the Contact header.
   /// If both conditions are met, according to RFC 7866,
   /// the INVITE request is a siprec. Otherwise,
-  /// no changes are made to the request. if INVITE request is a siprec
-  /// must have media attribute label exist in the SDP
+  /// no changes are made to the request. If INVITE request is a siprec,
+  /// the SDP label attribute checking behavior depends on require_label.
   ///
   /// @param rdata         The incoming request to be verified.
   /// @param metadata      The siprec metadata information
@@ -69930,6 +71375,7 @@ class PjsipBindings {
   /// @param endpt         Media endpoint instance.
   /// @param p_tdata       Upon error, it will be filled with the final response
   /// to be sent to the request sender.
+  /// @param setting       Verification setting, or NULL to use defaults.
   ///
   /// @return   The function returns the following:
   /// - If the request includes the value siprec in the Require header
@@ -69947,6 +71393,7 @@ class PjsipBindings {
     ffi.Pointer<pjsip_dialog> dlg,
     ffi.Pointer<pjsip_endpoint> endpt,
     ffi.Pointer<ffi.Pointer<pjsip_tx_data>> p_tdata,
+    ffi.Pointer<pjsip_siprec_verify_setting> setting,
   ) {
     return _pjsip_siprec_verify_request(
       rdata$1,
@@ -69956,6 +71403,7 @@ class PjsipBindings {
       dlg,
       endpt,
       p_tdata,
+      setting,
     );
   }
 
@@ -69970,6 +71418,7 @@ class PjsipBindings {
             ffi.Pointer<pjsip_dialog>,
             ffi.Pointer<pjsip_endpoint>,
             ffi.Pointer<ffi.Pointer<pjsip_tx_data>>,
+            ffi.Pointer<pjsip_siprec_verify_setting>,
           )
         >
       >('pjsip_siprec_verify_request');
@@ -69983,6 +71432,7 @@ class PjsipBindings {
           ffi.Pointer<pjsip_dialog>,
           ffi.Pointer<pjsip_endpoint>,
           ffi.Pointer<ffi.Pointer<pjsip_tx_data>>,
+          ffi.Pointer<pjsip_siprec_verify_setting>,
         )
       >();
 
@@ -70002,6 +71452,97 @@ class PjsipBindings {
   late final _pjsip_siprec_verify_require_hdr =
       _pjsip_siprec_verify_require_hdrPtr
           .asFunction<int Function(ffi.Pointer<pjsip_require_hdr>)>();
+
+  /// Initialize SIPREC verification setting with default values.
+  ///
+  /// @param setting     The verification setting to initialize.
+  void pjsip_siprec_verify_setting_default(
+    ffi.Pointer<pjsip_siprec_verify_setting> setting,
+  ) {
+    return _pjsip_siprec_verify_setting_default(setting);
+  }
+
+  late final _pjsip_siprec_verify_setting_defaultPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(ffi.Pointer<pjsip_siprec_verify_setting>)
+        >
+      >('pjsip_siprec_verify_setting_default');
+  late final _pjsip_siprec_verify_setting_default =
+      _pjsip_siprec_verify_setting_defaultPtr
+          .asFunction<
+            void Function(ffi.Pointer<pjsip_siprec_verify_setting>)
+          >();
+
+  /// Extract the rs-metadata document from a mid-dialog request
+  /// (re-INVITE or UPDATE) and apply the verification policy to it.
+  /// This is the mid-dialog counterpart of #pjsip_siprec_verify_request(),
+  /// so the same account policy keeps being enforced after the session is
+  /// established, e.g. when require_label is set, every media stream in
+  /// the request SDP must have the label attribute.
+  ///
+  /// Unlike session establishment, a request without rs-metadata is not
+  /// a policy violation (RFC 7866 allows mid-dialog requests without
+  /// metadata, e.g. media hold or session refresh); require_metadata
+  /// only applies to the initial INVITE.
+  ///
+  /// @param rdata         The incoming request to be verified.
+  /// @param metadata      The siprec metadata information, populated with
+  /// the extracted data when found.
+  /// @param dlg           The dialog instance, or NULL.
+  /// @param endpt         The endpoint instance, or NULL to use the dialog's
+  /// endpoint.
+  /// @param p_tdata       Upon policy violation, it will be filled with the
+  /// final response to be sent to the request sender.
+  /// @param setting       Verification setting, or NULL to use defaults.
+  ///
+  /// @return              PJ_SUCCESS if metadata is found and the request
+  /// complies with the policy, PJ_ENOTFOUND if the
+  /// request carries no rs-metadata, otherwise non-
+  /// PJ_SUCCESS and \a p_tdata contains the error
+  /// response to be sent.
+  int pjsip_siprec_verify_update(
+    ffi.Pointer<pjsip_rx_data> rdata$1,
+    ffi.Pointer<pj_str_t> metadata,
+    ffi.Pointer<pjsip_dialog> dlg,
+    ffi.Pointer<pjsip_endpoint> endpt,
+    ffi.Pointer<ffi.Pointer<pjsip_tx_data>> p_tdata,
+    ffi.Pointer<pjsip_siprec_verify_setting> setting,
+  ) {
+    return _pjsip_siprec_verify_update(
+      rdata$1,
+      metadata,
+      dlg,
+      endpt,
+      p_tdata,
+      setting,
+    );
+  }
+
+  late final _pjsip_siprec_verify_updatePtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            ffi.Pointer<pjsip_rx_data>,
+            ffi.Pointer<pj_str_t>,
+            ffi.Pointer<pjsip_dialog>,
+            ffi.Pointer<pjsip_endpoint>,
+            ffi.Pointer<ffi.Pointer<pjsip_tx_data>>,
+            ffi.Pointer<pjsip_siprec_verify_setting>,
+          )
+        >
+      >('pjsip_siprec_verify_update');
+  late final _pjsip_siprec_verify_update = _pjsip_siprec_verify_updatePtr
+      .asFunction<
+        int Function(
+          ffi.Pointer<pjsip_rx_data>,
+          ffi.Pointer<pj_str_t>,
+          ffi.Pointer<pjsip_dialog>,
+          ffi.Pointer<pjsip_endpoint>,
+          ffi.Pointer<ffi.Pointer<pjsip_tx_data>>,
+          ffi.Pointer<pjsip_siprec_verify_setting>,
+        )
+      >();
 
   /// Get error message for the specified error code. Note that this
   /// function is only able to decode PJSIP specific error code.
@@ -72411,6 +73952,12 @@ class PjsipBindings {
   /// This is a low-level function to send a SIP message using the specified
   /// transport to the specified destination.
   ///
+  /// Once this function returns, the message is already on the wire, so the peer
+  /// may have answered it and the application may have reused the transmit data
+  /// for the next request from another thread. No field of the transmit data may
+  /// be assumed to be stable afterwards, in particular its buffer, which is why
+  /// #pjsip_transport_send2() exists to report the number of bytes sent.
+  ///
   /// @param tr        The SIP transport to be used.
   /// @param tdata     Transmit data buffer containing SIP message.
   /// @param addr      Destination address.
@@ -72460,6 +74007,64 @@ class PjsipBindings {
           int,
           ffi.Pointer<ffi.Void>,
           pjsip_tp_send_callback,
+        )
+      >();
+
+  /// Variant of #pjsip_transport_send() which also reports the number of bytes
+  /// sent when the message is sent immediately.
+  ///
+  /// Callers must use this instead of inspecting the transmit data buffer after
+  /// the send, since the message may already be answered by the peer, and the
+  /// transmit data invalidated and reused by another thread, before this
+  /// function returns.
+  ///
+  /// @param tr        The SIP transport to be used.
+  /// @param tdata     Transmit data buffer containing SIP message.
+  /// @param addr      Destination address.
+  /// @param addr_len  Length of destination address.
+  /// @param token     Arbitrary token to be returned back to callback.
+  /// @param cb        Optional callback to be called to notify caller about
+  /// the completion status of the pending send operation.
+  /// @param sent      Optional pointer to receive the number of bytes sent.
+  /// It is only set when this function returns PJ_SUCCESS.
+  ///
+  /// @return          See #pjsip_transport_send().
+  int pjsip_transport_send2(
+    ffi.Pointer<pjsip_transport> tr,
+    ffi.Pointer<pjsip_tx_data> tdata,
+    ffi.Pointer<pj_sockaddr_t> addr,
+    int addr_len,
+    ffi.Pointer<ffi.Void> token,
+    pjsip_tp_send_callback cb,
+    ffi.Pointer<pj_ssize_t> sent,
+  ) {
+    return _pjsip_transport_send2(tr, tdata, addr, addr_len, token, cb, sent);
+  }
+
+  late final _pjsip_transport_send2Ptr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            ffi.Pointer<pjsip_transport>,
+            ffi.Pointer<pjsip_tx_data>,
+            ffi.Pointer<pj_sockaddr_t>,
+            ffi.Int,
+            ffi.Pointer<ffi.Void>,
+            pjsip_tp_send_callback,
+            ffi.Pointer<pj_ssize_t>,
+          )
+        >
+      >('pjsip_transport_send2');
+  late final _pjsip_transport_send2 = _pjsip_transport_send2Ptr
+      .asFunction<
+        int Function(
+          ffi.Pointer<pjsip_transport>,
+          ffi.Pointer<pjsip_tx_data>,
+          ffi.Pointer<pj_sockaddr_t>,
+          int,
+          ffi.Pointer<ffi.Void>,
+          pjsip_tp_send_callback,
+          ffi.Pointer<pj_ssize_t>,
         )
       >();
 
@@ -73147,7 +74752,9 @@ class PjsipBindings {
   /// @param tsx       The transaction.
   /// @param millisec  Timeout value in milliseconds.
   ///
-  /// @return          PJ_SUCCESS or the appropriate error code.
+  /// @return          PJ_SUCCESS, PJ_EEXISTS if a final status or an
+  /// asynchronous termination already has its timer pending,
+  /// or the appropriate error code.
   int pjsip_tsx_set_timeout(ffi.Pointer<pjsip_transaction> tsx, int millisec) {
     return _pjsip_tsx_set_timeout(tsx, millisec);
   }
@@ -73279,7 +74886,9 @@ class PjsipBindings {
       .asFunction<int Function(ffi.Pointer<pjsip_transaction>, int)>();
 
   /// Force terminate transaction asynchronously, using the transaction
-  /// internal timer.
+  /// internal timer. Until then, a client transaction doesn't retransmit
+  /// its request, and a provisional response doesn't cancel the termination.
+  /// A transaction already terminated is left as it is.
   ///
   /// @param tsx       The transaction.
   /// @param code      The status code to report. This is applied only if
@@ -73300,7 +74909,9 @@ class PjsipBindings {
       .asFunction<int Function(ffi.Pointer<pjsip_transaction>, int)>();
 
   /// Force terminate transaction asynchronously, using the transaction
-  /// internal timer.
+  /// internal timer. Until then, a client transaction doesn't retransmit
+  /// its request, and a provisional response doesn't cancel the termination.
+  /// A transaction already terminated is left as it is.
   ///
   /// @param tsx       The transaction.
   /// @param code      The status code to report. This is applied only if
@@ -73360,7 +74971,7 @@ class PjsipBindings {
   /// pjsip_tx_data (pjsip_tx_data.msg) and add reference count to the tdata.
   /// Once application has finished using the cloned pjsip_tx_data,
   /// it must release it by calling  #pjsip_tx_data_dec_ref().
-  /// Currently, this will only clone response message.
+  /// Only the message is cloned, not the transport or destination info.
   ///
   /// @param src       The source to be cloned.
   /// @param flags     Optional flags. Must be zero for now.
@@ -74236,71 +75847,6 @@ class PjsipBindings {
           int,
           ffi.Pointer<ffi.Pointer<pjsip_transport>>,
         )
-      >();
-
-  /// Unregister previously registered header parser handler.
-  /// All the arguments MUST exactly equal to the value specified upon
-  /// registration of the handler.
-  ///
-  /// @param hname         The header name registered.
-  /// @param hshortname    The short header name registered, or NULL.
-  /// @param fptr          Previously registered function to parse the header.
-  ///
-  /// @return              zero if unregistration was successfull.
-  int pjsip_unregister_hdr_parser(
-    ffi.Pointer<ffi.Char> hname,
-    ffi.Pointer<ffi.Char> hshortname,
-    ffi.Pointer<pjsip_parse_hdr_func> fptr,
-  ) {
-    return _pjsip_unregister_hdr_parser(hname, hshortname, fptr);
-  }
-
-  late final _pjsip_unregister_hdr_parserPtr =
-      _lookup<
-        ffi.NativeFunction<
-          pj_status_t Function(
-            ffi.Pointer<ffi.Char>,
-            ffi.Pointer<ffi.Char>,
-            ffi.Pointer<pjsip_parse_hdr_func>,
-          )
-        >
-      >('pjsip_unregister_hdr_parser');
-  late final _pjsip_unregister_hdr_parser = _pjsip_unregister_hdr_parserPtr
-      .asFunction<
-        int Function(
-          ffi.Pointer<ffi.Char>,
-          ffi.Pointer<ffi.Char>,
-          ffi.Pointer<pjsip_parse_hdr_func>,
-        )
-      >();
-
-  /// Unregister URI scheme parser handler.
-  /// All the arguments MUST exactly equal to the value specified upon
-  /// registration of the handler.
-  ///
-  /// @param scheme        The URI scheme as registered previously.
-  /// @param func          The function handler as registered previously.
-  ///
-  /// @return              zero if the registration was successfull.
-  int pjsip_unregister_uri_parser(
-    ffi.Pointer<ffi.Char> scheme,
-    ffi.Pointer<pjsip_parse_uri_func> func,
-  ) {
-    return _pjsip_unregister_uri_parser(scheme, func);
-  }
-
-  late final _pjsip_unregister_uri_parserPtr =
-      _lookup<
-        ffi.NativeFunction<
-          pj_status_t Function(
-            ffi.Pointer<ffi.Char>,
-            ffi.Pointer<pjsip_parse_uri_func>,
-          )
-        >
-      >('pjsip_unregister_uri_parser');
-  late final _pjsip_unregister_uri_parser = _pjsip_unregister_uri_parserPtr
-      .asFunction<
-        int Function(ffi.Pointer<ffi.Char>, ffi.Pointer<pjsip_parse_uri_func>)
       >();
 
   /// Create new Unsupported header instance.
@@ -75538,6 +77084,26 @@ class PjsipBindings {
   late final _pjsua_acc_modify = _pjsua_acc_modifyPtr
       .asFunction<int Function(int, ffi.Pointer<pjsua_acc_config>)>();
 
+  /// Discard the account's cached server-affinity state (address and
+  /// transport ref). The next REGISTER will perform fresh resolution.
+  /// Existing dialogs/calls hold their own transport refs and are
+  /// unaffected. No-op if server affinity is disabled for the account.
+  ///
+  /// See #pjsua_acc_config.server_affinity.
+  ///
+  /// @param acc_id        The account ID.
+  /// @return              PJ_SUCCESS on success.
+  int pjsua_acc_refresh_transport(int acc_id) {
+    return _pjsua_acc_refresh_transport(acc_id);
+  }
+
+  late final _pjsua_acc_refresh_transportPtr =
+      _lookup<ffi.NativeFunction<pj_status_t Function(pjsua_acc_id)>>(
+        'pjsua_acc_refresh_transport',
+      );
+  late final _pjsua_acc_refresh_transport = _pjsua_acc_refresh_transportPtr
+      .asFunction<int Function(int)>();
+
   /// Send arbitrary out-of-dialog requests from an account, e.g. OPTIONS.
   /// The application should use the call or presence API to create
   /// dialog-related requests.
@@ -75608,7 +77174,11 @@ class PjsipBindings {
   /// @param acc_id        The account that will send the response.
   /// @param rdata         The received request data.
   /// @param tsx           The UAS transaction that was created for the incoming
-  /// request.
+  /// request. The transaction may have ended since then,
+  /// e.g. when its transport was disconnected; it is
+  /// looked up again from \a rdata, and PJ_ENOTFOUND is
+  /// returned when it no longer exists (PJ_EINVALIDOP
+  /// when it has already sent a final response).
   /// @param st_code       Status code to be sent (e.g., 200 for OK, 400 for
   /// Bad Request, etc.).
   /// @param st_text       Optional status text. If NULL, default status text for
@@ -75660,12 +77230,49 @@ class PjsipBindings {
         )
       >();
 
+  /// Pin the account's server affinity to a specific remote address.
+  /// Useful for accounts that don't register (auto-capture on REGISTER
+  /// doesn't apply) or to override the address REGISTER would otherwise
+  /// pick.
+  ///
+  /// The transport is materialized eagerly via
+  /// #pjsip_endpt_acquire_transport using the account's tp_type and the
+  /// next-hop URI hostname (proxy[0] preferred, else reg_uri) for SNI /
+  /// cert validation on TLS. On failure to materialize the transport,
+  /// the call is a no-op and the existing pin (if any) is preserved.
+  ///
+  /// Returns PJ_EINVALIDOP if server affinity is not enabled on the
+  /// account, or if pjsua_acc_config.transport_id is set (transport_id
+  /// already expresses pinning, and affinity is bypassed in that case).
+  ///
+  /// See #pjsua_acc_config.server_affinity.
+  ///
+  /// @param acc_id        The account ID.
+  /// @param addr          The remote address to pin to. Must not be NULL.
+  /// @return              PJ_SUCCESS when the pin is established;
+  /// PJ_EINVALIDOP if affinity is disabled or
+  /// transport_id is set; otherwise the underlying
+  /// transport-acquisition error.
+  int pjsua_acc_set_affinity_addr(int acc_id, ffi.Pointer<pj_sockaddr> addr) {
+    return _pjsua_acc_set_affinity_addr(acc_id, addr);
+  }
+
+  late final _pjsua_acc_set_affinity_addrPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(pjsua_acc_id, ffi.Pointer<pj_sockaddr>)
+        >
+      >('pjsua_acc_set_affinity_addr');
+  late final _pjsua_acc_set_affinity_addr = _pjsua_acc_set_affinity_addrPtr
+      .asFunction<int Function(int, ffi.Pointer<pj_sockaddr>)>();
+
   /// Set default account to be used when incoming and outgoing
   /// requests doesn't match any accounts.
   ///
   /// @param acc_id        The account ID to be used as default.
   ///
-  /// @return              PJ_SUCCESS on success.
+  /// @return              PJ_SUCCESS on success, or PJ_EINVAL if the account
+  /// is not valid.
   int pjsua_acc_set_default(int acc_id) {
     return _pjsua_acc_set_default(acc_id);
   }
@@ -75738,6 +77345,10 @@ class PjsipBindings {
   /// when the account is added with #pjsua_acc_add(). Application normally
   /// only need to call this function if it wants to manually update the
   /// registration or to unregister from the server.
+  ///
+  /// After an unregistration, pjsua doesn't register the account again by
+  /// itself, e.g: on IP change or with an auto retry, until the application
+  /// renews the registration or modifies the account so that it registers.
   ///
   /// @param acc_id        The account ID.
   /// @param renew         If renew argument is zero, this will start
@@ -76488,13 +78099,16 @@ class PjsipBindings {
   /// Depending on the status code specified as parameter, this function may
   /// send provisional response, establish the call, or terminate the call.
   /// Notes about call setting:
-  /// - if call setting is changed in the subsequent call to this function,
-  /// only the first call setting supplied will applied. So normally
-  /// application will not supply call setting before getting confirmation
-  /// from the user.
+  /// - only the first call setting supplied with a 1xx or 2xx response is
+  /// applied; a call setting supplied in a later call to this function is
+  /// ignored. So normally the application should not supply a call setting
+  /// before getting confirmation from the user, since a call setting sent
+  /// with a 180 cannot be changed when the call is then accepted with a 200.
   /// - if no call setting is supplied when SDP has to be sent, i.e: answer
   /// with status code 183 or 2xx, the default call setting will be used,
-  /// check #pjsua_call_setting for its default values.
+  /// check #pjsua_call_setting for its default values. If the incoming
+  /// INVITE has no SDP offer, the default call setting then becomes the
+  /// applied one, and a call setting supplied later is ignored.
   ///
   /// @param call_id       Incoming call identification.
   /// @param opt           Optional call setting.
@@ -76540,11 +78154,28 @@ class PjsipBindings {
         )
       >();
 
-  /// Same as #pjsua_call_answer2() but this function will set the SDP
-  /// answer first before sending the response.
+  /// Same as #pjsua_call_answer2() but this function will set the local SDP
+  /// before sending the response. The SDP is used as an offer when answering
+  /// an offerless INVITE or re-INVITE, and as an answer to a pending remote
+  /// offer otherwise. For ordinary initial offerless calls, media is initialized
+  /// before installing the supplied offer. A pending local offer cannot be
+  /// replaced by this function.
+  /// Supplying a local SDP offer while media initialization is already pending
+  /// returns PJ_EBUSY without changing call state.
+  /// Supplying SDP with a final error response (code >= 300) returns
+  /// PJ_EINVALIDOP without changing call state.
+  /// An application-managed answer must have the same media-line count as the
+  /// remote offer; otherwise PJMEDIA_SDPNEG_EMISMEDIA is returned.
+  ///
+  /// For calls whose media is not application-managed, supplying a local SDP
+  /// offer in a provisional (1xx) response requires 100rel to be active
+  /// (#PJSIP_INV_REQUIRE_100REL). Otherwise PJ_EINVALIDOP is returned.
+  /// Codes 100, 180, and 181 are rejected for such offers even with 100rel active.
+  /// These restrictions apply to SDP offers, not answers to remote offers.
   ///
   /// @param call_id       Incoming call identification.
-  /// @param sdp           SDP answer.
+  /// @param sdp           Local SDP answer, or a local SDP offer when answering
+  /// an offerless INVITE or re-INVITE.
   /// @param opt           Optional call setting.
   /// @param code          Status code, (100-699).
   /// @param reason        Optional reason phrase. If NULL, default text
@@ -76554,7 +78185,10 @@ class PjsipBindings {
   /// be persistent in all next answers/responses for this
   /// INVITE request.
   ///
-  /// @return              PJ_SUCCESS on success, or the appropriate error code.
+  /// @return              PJ_SUCCESS on success, PJ_EPENDING if media
+  /// initialization is asynchronous, in which case the
+  /// answer will be sent once the media initialization
+  /// completes, or the appropriate error code on failure.
   int pjsua_call_answer_with_sdp(
     int call_id,
     ffi.Pointer<pjmedia_sdp_session> sdp,
@@ -77190,6 +78824,61 @@ class PjsipBindings {
         )
       >();
 
+  /// Make an outgoing call with an optional application-supplied SDP offer.
+  /// Supplying \a sdp requires PJSUA_CALL_MEDIA_APP_MANAGED in \a opt or the
+  /// account's media_app_managed default.
+  ///
+  /// @param acc_id        Account ID.
+  /// @param dst_uri       Destination URI.
+  /// @param param         Optional call operation parameters. When specified,
+  /// initialize with #pjsua_call_op_param_default().
+  /// @param p_call_id     Pointer to receive call ID.
+  ///
+  /// @return              PJ_SUCCESS on success, or the appropriate error code.
+  int pjsua_call_make_call2(
+    int acc_id,
+    ffi.Pointer<pj_str_t> dst_uri,
+    ffi.Pointer<pjsua_call_op_param> param$1,
+    ffi.Pointer<pjsua_call_id> p_call_id,
+  ) {
+    return _pjsua_call_make_call2(acc_id, dst_uri, param$1, p_call_id);
+  }
+
+  late final _pjsua_call_make_call2Ptr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            pjsua_acc_id,
+            ffi.Pointer<pj_str_t>,
+            ffi.Pointer<pjsua_call_op_param>,
+            ffi.Pointer<pjsua_call_id>,
+          )
+        >
+      >('pjsua_call_make_call2');
+  late final _pjsua_call_make_call2 = _pjsua_call_make_call2Ptr
+      .asFunction<
+        int Function(
+          int,
+          ffi.Pointer<pj_str_t>,
+          ffi.Pointer<pjsua_call_op_param>,
+          ffi.Pointer<pjsua_call_id>,
+        )
+      >();
+
+  /// Initialize call operation parameters.
+  ///
+  /// @param param         The call operation parameters to be initialized.
+  void pjsua_call_op_param_default(ffi.Pointer<pjsua_call_op_param> param$1) {
+    return _pjsua_call_op_param_default(param$1);
+  }
+
+  late final _pjsua_call_op_param_defaultPtr =
+      _lookup<
+        ffi.NativeFunction<ffi.Void Function(ffi.Pointer<pjsua_call_op_param>)>
+      >('pjsua_call_op_param_default');
+  late final _pjsua_call_op_param_default = _pjsua_call_op_param_defaultPtr
+      .asFunction<void Function(ffi.Pointer<pjsua_call_op_param>)>();
+
   /// Accept or reject redirection response. Application MUST call this function
   /// after it signaled PJSIP_REDIRECT_PENDING in the \a on_call_redirected()
   /// callback, to notify the call whether to accept or reject the redirection
@@ -77303,6 +78992,33 @@ class PjsipBindings {
         )
       >();
 
+  /// Send re-INVITE request or release hold, optionally using an
+  /// application-supplied SDP offer. The SDP is applied atomically with request
+  /// creation, after the call state and call setting have been validated.
+  /// Supplying \a sdp requires the call to use
+  /// PJSUA_CALL_MEDIA_APP_MANAGED.
+  ///
+  /// @param call_id       Call identification.
+  /// @param param         Optional call operation parameters. When specified,
+  /// initialize with #pjsua_call_op_param_default().
+  ///
+  /// @return              PJ_SUCCESS on success, or the appropriate error code.
+  int pjsua_call_reinvite3(
+    int call_id,
+    ffi.Pointer<pjsua_call_op_param> param$1,
+  ) {
+    return _pjsua_call_reinvite3(call_id, param$1);
+  }
+
+  late final _pjsua_call_reinvite3Ptr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(pjsua_call_id, ffi.Pointer<pjsua_call_op_param>)
+        >
+      >('pjsua_call_reinvite3');
+  late final _pjsua_call_reinvite3 = _pjsua_call_reinvite3Ptr
+      .asFunction<int Function(int, ffi.Pointer<pjsua_call_op_param>)>();
+
   /// Check if remote peer support the specified capability.
   ///
   /// @param call_id       Call identification.
@@ -77348,6 +79064,47 @@ class PjsipBindings {
       .asFunction<
         int Function(int, int, ffi.Pointer<pj_str_t>, ffi.Pointer<pj_str_t>)
       >();
+
+  /// Create and send an ACK request for the 2xx response, optionally with an
+  /// SDP answer \a sdp attached to it. Application would normally use this
+  /// function from within the #pjsua_callback.on_call_send_ack() callback,
+  /// to manually take over the ACK transmission, e.g. to attach an SDP answer
+  /// to the ACK for a late SDP offer received in the 2xx response.
+  /// This function is safe to call synchronously from the
+  /// #pjsua_callback.on_call_send_ack() callback when \a call_id identifies the
+  /// call whose ACK triggered the callback. A different call ID is rejected with
+  /// PJ_EINVALIDOP to avoid acquiring the PJSUA lock while holding the callback
+  /// call's dialog lock.
+  ///
+  /// @param call_id       Call identification.
+  /// @param cseq          CSeq of the 2xx response that triggered the need to
+  /// send an ACK request; normally this is the CSeq of
+  /// the \a rdata received in the on_call_send_ack()
+  /// callback.
+  /// @param sdp           Optional SDP answer to be attached to the ACK
+  /// request. May be NULL if no SDP body is required.
+  ///
+  /// @return              PJ_SUCCESS on success, or the appropriate error code.
+  int pjsua_call_send_ack(
+    int call_id,
+    int cseq,
+    ffi.Pointer<pjmedia_sdp_session> sdp,
+  ) {
+    return _pjsua_call_send_ack(call_id, cseq, sdp);
+  }
+
+  late final _pjsua_call_send_ackPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            pjsua_call_id,
+            ffi.Int,
+            ffi.Pointer<pjmedia_sdp_session>,
+          )
+        >
+      >('pjsua_call_send_ack');
+  late final _pjsua_call_send_ack = _pjsua_call_send_ackPtr
+      .asFunction<int Function(int, int, ffi.Pointer<pjmedia_sdp_session>)>();
 
   /// Send DTMF digits to remote. Use this method to send DTMF using the method in
   /// \a pjsua_dtmf_method. This method will call #pjsua_call_dial_dtmf() when
@@ -77619,6 +79376,49 @@ class PjsipBindings {
   late final _pjsua_call_set_hold2 = _pjsua_call_set_hold2Ptr
       .asFunction<int Function(int, int, ffi.Pointer<pjsua_msg_data>)>();
 
+  /// Set/replace the call's local SDP offer or answer directly, bypassing
+  /// pjsua's own SDP generation (the on_call_sdp_created() callback). This is
+  /// intended for calls where the application owns the media plane, e.g. a
+  /// signalling-plane B2BUA relaying a body it received from elsewhere, or
+  /// that it wants to fully control (see PJSUA_CALL_MEDIA_APP_MANAGED). If
+  /// called while there is a pending remote offer, \a sdp is set as the local
+  /// answer; otherwise it becomes a new/modified local offer (creating the
+  /// negotiator first if the call doesn't have one yet).
+  /// A local answer must have the same media-line count as the remote offer;
+  /// otherwise PJMEDIA_SDPNEG_EMISMEDIA is returned without changing the
+  /// negotiator.
+  ///
+  /// This function only updates the SDP negotiator state; it does not by
+  /// itself send any SIP message. Follow up with the usual call operation
+  /// (e.g. #pjsua_call_answer(), #pjsua_call_reinvite(),
+  /// #pjsua_call_update()) to actually send it.
+  /// A staged local offer blocks incoming offers until sent and negotiated,
+  /// or cancelled by calling this function with a NULL SDP. Cancellation
+  /// returns PJ_EINVALIDOP if there is no staged local offer or the offer
+  /// is already outstanding in a SIP transaction.
+  /// The call must use PJSUA_CALL_MEDIA_APP_MANAGED.
+  ///
+  /// @param call_id       Call identification.
+  /// @param sdp           The local SDP offer or answer to use verbatim,
+  /// or NULL to cancel a staged, unsent local offer.
+  ///
+  /// @return              PJ_SUCCESS on success, or the appropriate error
+  /// code, e.g. if the call has no invite session yet,
+  /// or the negotiator is in a state that cannot accept
+  /// a local SDP right now.
+  int pjsua_call_set_sdp(int call_id, ffi.Pointer<pjmedia_sdp_session> sdp) {
+    return _pjsua_call_set_sdp(call_id, sdp);
+  }
+
+  late final _pjsua_call_set_sdpPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(pjsua_call_id, ffi.Pointer<pjmedia_sdp_session>)
+        >
+      >('pjsua_call_set_sdp');
+  late final _pjsua_call_set_sdp = _pjsua_call_set_sdpPtr
+      .asFunction<int Function(int, ffi.Pointer<pjmedia_sdp_session>)>();
+
   /// Attach application specific data to the call. Application can then
   /// inspect this data by calling #pjsua_call_get_user_data().
   ///
@@ -77642,6 +79442,9 @@ class PjsipBindings {
   /// Add, remove, modify, and/or manipulate video media stream for the
   /// specified call. This may trigger a re-INVITE or UPDATE to be sent
   /// for the call.
+  ///
+  /// App-managed calls do not have pjsua-managed video streams. This function
+  /// returns PJ_EINVALIDOP for these calls.
   ///
   /// @param call_id       Call identification.
   /// @param op            The video stream operation to be performed,
@@ -77756,6 +79559,32 @@ class PjsipBindings {
           ffi.Pointer<pjsua_msg_data>,
         )
       >();
+
+  /// Send UPDATE request, optionally using an application-supplied SDP offer.
+  /// The SDP is applied atomically with request creation, after the call state
+  /// and call setting have been validated. Supplying \a sdp requires the call
+  /// to use PJSUA_CALL_MEDIA_APP_MANAGED.
+  ///
+  /// @param call_id       Call identification.
+  /// @param param         Optional call operation parameters. When specified,
+  /// initialize with #pjsua_call_op_param_default().
+  ///
+  /// @return              PJ_SUCCESS on success, or the appropriate error code.
+  int pjsua_call_update3(
+    int call_id,
+    ffi.Pointer<pjsua_call_op_param> param$1,
+  ) {
+    return _pjsua_call_update3(call_id, param$1);
+  }
+
+  late final _pjsua_call_update3Ptr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(pjsua_call_id, ffi.Pointer<pjsua_call_op_param>)
+        >
+      >('pjsua_call_update3');
+  late final _pjsua_call_update3 = _pjsua_call_update3Ptr
+      .asFunction<int Function(int, ffi.Pointer<pjsua_call_op_param>)>();
 
   /// Determine if video stream for the specified call is currently running
   /// (i.e. has been created, started, and not being paused) for the specified
@@ -79074,7 +80903,8 @@ class PjsipBindings {
   /// configurable via \a pjsua_acc_config.ip_change_cfg.shutdown_tp).
   /// 3. Update contact URI by sending re-Registration (this step is configurable
   /// via a\ pjsua_acc_config.allow_contact_rewrite and
-  /// a\ pjsua_acc_config.contact_rewrite_method)
+  /// a\ pjsua_acc_config.contact_rewrite_method). An account unregistered
+  /// with #pjsua_acc_set_registration() is not registered again.
   /// 4. Hangup active calls (this step is configurable via
   /// a\ pjsua_acc_config.ip_change_cfg.hangup_calls) or
   /// continue the call by sending re-INVITE
@@ -79415,6 +81245,25 @@ class PjsipBindings {
       >('pjsua_msg_data_init');
   late final _pjsua_msg_data_init = _pjsua_msg_data_initPtr
       .asFunction<void Function(ffi.Pointer<pjsua_msg_data>)>();
+
+  /// Initialize pjsua_null_snd_dev_param with default values.
+  ///
+  /// @param prm           The parameter.
+  void pjsua_null_snd_dev_param_default(
+    ffi.Pointer<pjsua_null_snd_dev_param> prm,
+  ) {
+    return _pjsua_null_snd_dev_param_default(prm);
+  }
+
+  late final _pjsua_null_snd_dev_param_defaultPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(ffi.Pointer<pjsua_null_snd_dev_param>)
+        >
+      >('pjsua_null_snd_dev_param_default');
+  late final _pjsua_null_snd_dev_param_default =
+      _pjsua_null_snd_dev_param_defaultPtr
+          .asFunction<void Function(ffi.Pointer<pjsua_null_snd_dev_param>)>();
 
   /// This is a utility function to display error message for the specified
   /// error code. The error message will be sent to the log.
@@ -80086,8 +81935,9 @@ class PjsipBindings {
       .asFunction<ffi.Pointer<pjmedia_port> Function()>();
 
   /// Set pjsua to use null sound device. The null sound device only provides
-  /// the timing needed by the conference bridge, and will not interract with
+  /// the timing needed by the conference bridge, and will not interact with
   /// any hardware.
+  /// For configurable behavior, use #pjsua_set_null_snd_dev2().
   ///
   /// @return              PJ_SUCCESS on success, or the appropriate error code.
   int pjsua_set_null_snd_dev() {
@@ -80100,6 +81950,28 @@ class PjsipBindings {
       );
   late final _pjsua_set_null_snd_dev = _pjsua_set_null_snd_devPtr
       .asFunction<int Function()>();
+
+  /// Set pjsua to use null sound device according to the specified param.
+  /// The null sound device only provides the timing needed by the conference
+  /// bridge, and will not interact with any hardware.
+  /// Use #pjsua_null_snd_dev_param_default() to initialize the param.
+  ///
+  /// @param snd_param          Null sound device parameter.
+  ///
+  /// @return                   PJ_SUCCESS on success, or the appropriate
+  /// error code.
+  int pjsua_set_null_snd_dev2(ffi.Pointer<pjsua_null_snd_dev_param> snd_param) {
+    return _pjsua_set_null_snd_dev2(snd_param);
+  }
+
+  late final _pjsua_set_null_snd_dev2Ptr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(ffi.Pointer<pjsua_null_snd_dev_param>)
+        >
+      >('pjsua_set_null_snd_dev2');
+  late final _pjsua_set_null_snd_dev2 = _pjsua_set_null_snd_dev2Ptr
+      .asFunction<int Function(ffi.Pointer<pjsua_null_snd_dev_param>)>();
 
   /// Select or change sound device. Application may call this function at
   /// any time to replace current sound device.
@@ -80330,6 +82202,101 @@ class PjsipBindings {
       );
   late final _pjsua_stop_worker_threads = _pjsua_stop_worker_threadsPtr
       .asFunction<void Function()>();
+
+  /// Create a tone detector and connect it to the conference bridge. The
+  /// detector reuses the recorder slot table, so its id can be passed to
+  /// #pjsua_recorder_get_conf_port() to wire a call's audio into it.
+  ///
+  /// @param cb         Callback invoked the first time the detector identifies
+  /// the configured tone sustained for
+  /// PJMEDIA_TONE_DETECT_DEBOUNCE_FRAMES consecutive frames
+  /// (≈60ms at the default 20ms ptime; scales with the
+  /// active audio frame size and clock rate). Delivered via
+  /// the pjmedia event mechanism, so it runs on the pjmedia
+  /// event thread (not the conf bridge worker). The event
+  /// pointer references internal storage and is valid only
+  /// for the duration of the callback; do not retain it.
+  /// @param usr_data   Opaque user data passed back to \a cb.
+  /// @param freqs      Array of frequencies (Hz) the detector must observe
+  /// simultaneously (AND).
+  /// @param n_freqs    Number of frequencies (1..PJMEDIA_TONE_DETECT_MAX_FREQS).
+  /// @param p_id       Receives the detector id (a recorder slot id).
+  ///
+  /// @return           PJ_SUCCESS on success.
+  int pjsua_tone_detector_create(
+    ffi.Pointer<
+      ffi.NativeFunction<
+        ffi.Void Function(
+          ffi.Pointer<pjmedia_port> port,
+          ffi.Pointer<ffi.Void> usr_data,
+          ffi.Pointer<pjmedia_tone_detect_event> event,
+        )
+      >
+    >
+    cb,
+    ffi.Pointer<ffi.Void> usr_data,
+    ffi.Pointer<ffi.UnsignedInt> freqs,
+    int n_freqs,
+    ffi.Pointer<pjsua_recorder_id> p_id,
+  ) {
+    return _pjsua_tone_detector_create(cb, usr_data, freqs, n_freqs, p_id);
+  }
+
+  late final _pjsua_tone_detector_createPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(
+            ffi.Pointer<
+              ffi.NativeFunction<
+                ffi.Void Function(
+                  ffi.Pointer<pjmedia_port> port,
+                  ffi.Pointer<ffi.Void> usr_data,
+                  ffi.Pointer<pjmedia_tone_detect_event> event,
+                )
+              >
+            >,
+            ffi.Pointer<ffi.Void>,
+            ffi.Pointer<ffi.UnsignedInt>,
+            ffi.UnsignedInt,
+            ffi.Pointer<pjsua_recorder_id>,
+          )
+        >
+      >('pjsua_tone_detector_create');
+  late final _pjsua_tone_detector_create = _pjsua_tone_detector_createPtr
+      .asFunction<
+        int Function(
+          ffi.Pointer<
+            ffi.NativeFunction<
+              ffi.Void Function(
+                ffi.Pointer<pjmedia_port> port,
+                ffi.Pointer<ffi.Void> usr_data,
+                ffi.Pointer<pjmedia_tone_detect_event> event,
+              )
+            >
+          >,
+          ffi.Pointer<ffi.Void>,
+          ffi.Pointer<ffi.UnsignedInt>,
+          int,
+          ffi.Pointer<pjsua_recorder_id>,
+        )
+      >();
+
+  /// Destroy a tone detector previously created with
+  /// #pjsua_tone_detector_create().
+  ///
+  /// @param id    The detector id.
+  ///
+  /// @return      PJ_SUCCESS on success.
+  int pjsua_tone_detector_destroy(int id) {
+    return _pjsua_tone_detector_destroy(id);
+  }
+
+  late final _pjsua_tone_detector_destroyPtr =
+      _lookup<ffi.NativeFunction<pj_status_t Function(pjsua_recorder_id)>>(
+        'pjsua_tone_detector_destroy',
+      );
+  late final _pjsua_tone_detector_destroy = _pjsua_tone_detector_destroyPtr
+      .asFunction<int Function(int)>();
 
   /// Register transport factory that has been created by application.
   /// This function is useful if application wants to implement custom SIP
@@ -80650,6 +82617,33 @@ class PjsipBindings {
               ffi.Pointer<pjsua_media_config>,
             )
           >();
+
+  /// Update the nameservers of the DNS resolver, e.g: after the device has
+  /// moved to another network. Cached DNS responses are discarded. An empty
+  /// list disables the DNS resolver, the same as when no nameserver is
+  /// configured. This function may block if an entry is a hostname. The
+  /// #pjsua_init() must have been called before calling this function.
+  ///
+  /// @param count         Number of nameserver entries, at most four.
+  /// @param srv           Array of nameserver entries. Please see the
+  /// \a nameserver field in the #pjsua_config
+  /// documentation about the format of this entry.
+  ///
+  /// @return              PJ_SUCCESS on success, PJLIB_UTIL_EDNSINNSADDR if
+  /// none of the entries is valid, or the appropriate
+  /// error code.
+  int pjsua_update_nameservers(int count, ffi.Pointer<pj_str_t> srv$1) {
+    return _pjsua_update_nameservers(count, srv$1);
+  }
+
+  late final _pjsua_update_nameserversPtr =
+      _lookup<
+        ffi.NativeFunction<
+          pj_status_t Function(ffi.UnsignedInt, ffi.Pointer<pj_str_t>)
+        >
+      >('pjsua_update_nameservers');
+  late final _pjsua_update_nameservers = _pjsua_update_nameserversPtr
+      .asFunction<int Function(int, ffi.Pointer<pj_str_t>)>();
 
   /// Update the STUN servers list. The #pjsua_init() must have been called
   /// before calling this function.
@@ -85962,6 +87956,20 @@ const int AI_V4MAPPED = 2048;
 
 const int AI_V4MAPPED_CFG = 512;
 
+const int API_TO_BE_DEPRECATED = 100000;
+
+const int API_TO_BE_DEPRECATED_DRIVERKIT = 100000;
+
+const int API_TO_BE_DEPRECATED_IOS = 100000;
+
+const int API_TO_BE_DEPRECATED_MACOS = 100000;
+
+const int API_TO_BE_DEPRECATED_TVOS = 100000;
+
+const int API_TO_BE_DEPRECATED_VISIONOS = 100000;
+
+const int API_TO_BE_DEPRECATED_WATCHOS = 100000;
+
 const int APPLE_IF_FAM_BOND = 14;
 
 const int APPLE_IF_FAM_CELLULAR = 15;
@@ -86024,6 +88032,12 @@ const int BYTE_ORDER = 1234;
 
 const int CHARCLASS_NAME_MAX = 14;
 
+const int CHAR_BIT = 8;
+
+const int CHAR_MAX = 127;
+
+const int CHAR_MIN = -128;
+
 const int CHILD_MAX = 266;
 
 const int CLD_CONTINUED = 6;
@@ -86039,6 +88053,8 @@ const int CLD_NOOP = 0;
 const int CLD_STOPPED = 5;
 
 const int CLD_TRAPPED = 4;
+
+const int CLK_TCK = 100;
 
 const int CLOCKS_PER_SEC = 1000000;
 
@@ -86680,6 +88696,10 @@ const int INT_LEAST8_MAX = 127;
 
 const int INT_LEAST8_MIN = -128;
 
+const int INT_MAX = 2147483647;
+
+const int INT_MIN = -2147483648;
+
 const int IN_CLASSA_HOST = 16777215;
 
 const int IN_CLASSA_MAX = 128;
@@ -86812,6 +88832,8 @@ const int IOPOL_VFS_TRIGGER_RESOLVE_DEFAULT = 0;
 
 const int IOPOL_VFS_TRIGGER_RESOLVE_OFF = 1;
 
+const int IOV_MAX = 1024;
+
 const int IPCTL_ACCEPTSOURCEROUTE = 13;
 
 const int IPCTL_DEFTTL = 3;
@@ -86843,6 +88865,64 @@ const int IPCTL_SENDREDIRECTS = 2;
 const int IPCTL_SOURCEROUTE = 8;
 
 const int IPCTL_STATS = 12;
+
+const int IPDEFTTL = 64;
+
+const int IPFRAGTTL = 30;
+
+const int IPOPT_CONTROL = 0;
+
+const int IPOPT_DEBMEAS = 64;
+
+const int IPOPT_EOL = 0;
+
+const int IPOPT_LSRR = 131;
+
+const int IPOPT_MINOFF = 4;
+
+const int IPOPT_NOP = 1;
+
+const int IPOPT_OFFSET = 2;
+
+const int IPOPT_OLEN = 1;
+
+const int IPOPT_OPTVAL = 0;
+
+const int IPOPT_RA = 148;
+
+const int IPOPT_RESERVED1 = 32;
+
+const int IPOPT_RESERVED2 = 96;
+
+const int IPOPT_RR = 7;
+
+const int IPOPT_SATID = 136;
+
+const int IPOPT_SECURITY = 130;
+
+const int IPOPT_SECUR_CONFID = 61749;
+
+const int IPOPT_SECUR_EFTO = 30874;
+
+const int IPOPT_SECUR_MMMM = 48205;
+
+const int IPOPT_SECUR_RESTR = 44819;
+
+const int IPOPT_SECUR_SECRET = 55176;
+
+const int IPOPT_SECUR_TOPSECRET = 27589;
+
+const int IPOPT_SECUR_UNCLASS = 0;
+
+const int IPOPT_SSRR = 137;
+
+const int IPOPT_TS = 68;
+
+const int IPOPT_TS_PRESPEC = 3;
+
+const int IPOPT_TS_TSANDADDR = 1;
+
+const int IPOPT_TS_TSONLY = 0;
 
 const int IPPORT_HIFIRSTAUTO = 49152;
 
@@ -87070,6 +89150,48 @@ const int IPPROTO_XNET = 15;
 
 const int IPPROTO_XTP = 36;
 
+const int IPTOS_CE = 1;
+
+const int IPTOS_DSCP_SHIFT = 2;
+
+const int IPTOS_ECN_CE = 3;
+
+const int IPTOS_ECN_ECT0 = 2;
+
+const int IPTOS_ECN_ECT1 = 1;
+
+const int IPTOS_ECN_MASK = 3;
+
+const int IPTOS_ECN_NOTECT = 0;
+
+const int IPTOS_ECT = 2;
+
+const int IPTOS_LOWDELAY = 16;
+
+const int IPTOS_MINCOST = 2;
+
+const int IPTOS_PREC_CRITIC_ECP = 160;
+
+const int IPTOS_PREC_FLASH = 96;
+
+const int IPTOS_PREC_FLASHOVERRIDE = 128;
+
+const int IPTOS_PREC_IMMEDIATE = 64;
+
+const int IPTOS_PREC_INTERNETCONTROL = 192;
+
+const int IPTOS_PREC_NETCONTROL = 224;
+
+const int IPTOS_PREC_PRIORITY = 32;
+
+const int IPTOS_PREC_ROUTINE = 0;
+
+const int IPTOS_RELIABILITY = 4;
+
+const int IPTOS_THROUGHPUT = 8;
+
+const int IPTTLDEC = 1;
+
 const int IPV6CTL_ACCEPT_RTADV = 12;
 
 const int IPV6CTL_ADDRCTLPOLICY = 38;
@@ -87250,6 +89372,8 @@ const int IPV6_UNICAST_HOPS = 4;
 
 const int IPV6_V6ONLY = 27;
 
+const int IPVERSION = 4;
+
 const int IP_ADD_MEMBERSHIP = 12;
 
 const int IP_ADD_SOURCE_MEMBERSHIP = 70;
@@ -87261,6 +89385,8 @@ const int IP_BOUND_IF = 25;
 const int IP_DEFAULT_MULTICAST_LOOP = 1;
 
 const int IP_DEFAULT_MULTICAST_TTL = 1;
+
+const int IP_DF = 16384;
 
 const int IP_DONTFRAG = 28;
 
@@ -87294,6 +89420,8 @@ const int IP_HDRINCL = 2;
 
 const int IP_IPSEC_POLICY = 21;
 
+const int IP_MAXPACKET = 65535;
+
 const int IP_MAX_GROUP_SRC_FILTER = 512;
 
 const int IP_MAX_MEMBERSHIPS = 4095;
@@ -87302,9 +89430,13 @@ const int IP_MAX_SOCK_MUTE_FILTER = 128;
 
 const int IP_MAX_SOCK_SRC_FILTER = 128;
 
+const int IP_MF = 8192;
+
 const int IP_MIN_MEMBERSHIPS = 31;
 
 const int IP_MSFILTER = 74;
+
+const int IP_MSS = 576;
 
 const int IP_MULTICAST_IF = 9;
 
@@ -87317,6 +89449,8 @@ const int IP_MULTICAST_TTL = 10;
 const int IP_MULTICAST_VIF = 14;
 
 const int IP_NAT__XXX = 55;
+
+const int IP_OFFMASK = 8191;
 
 const int IP_OLD_FW_ADD = 50;
 
@@ -87357,6 +89491,8 @@ const int IP_RECVTOS = 27;
 const int IP_RECVTTL = 24;
 
 const int IP_RETOPTS = 8;
+
+const int IP_RF = 32768;
 
 const int IP_RSVP_OFF = 16;
 
@@ -87490,9 +89626,15 @@ const int LINK_MAX = 32767;
 
 const int LITTLE_ENDIAN = 1234;
 
-const int LONG_MAX = 2147483647;
+const int LLONG_MAX = 9223372036854775807;
 
-const int LONG_MIN = -2147483648;
+const int LLONG_MIN = -9223372036854775808;
+
+const int LONG_BIT = 64;
+
+const int LONG_MAX = 9223372036854775807;
+
+const int LONG_MIN = -9223372036854775808;
 
 const int L_INCR = 1;
 
@@ -87650,6 +89792,8 @@ const int MATH_ERRNO = 1;
 
 const double MAXFLOAT = 3.4028234663852886e+38;
 
+const int MAXTTL = 255;
+
 const int MAX_CANON = 1024;
 
 const int MAX_INPUT = 1024;
@@ -87657,6 +89801,8 @@ const int MAX_INPUT = 1024;
 const int MAX_SACK_BLKS = 6;
 
 const int MAX_TCPOPTLEN = 40;
+
+const int MB_LEN_MAX = 6;
 
 const int MCAST_BLOCK_SOURCE = 84;
 
@@ -87816,6 +89962,18 @@ const int NI_NUMERICSERV = 8;
 
 const int NI_WITHSCOPEID = 32;
 
+const int NL_ARGMAX = 9;
+
+const int NL_LANGMAX = 14;
+
+const int NL_MSGMAX = 32767;
+
+const int NL_NMAX = 1;
+
+const int NL_SETMAX = 255;
+
+const int NL_TEXTMAX = 2048;
+
 const int NO_ADDRESS = 4;
 
 const int NO_DATA = 4;
@@ -87827,6 +89985,10 @@ const int NSIG = 32;
 const int NULL = 0;
 
 const int NZERO = 20;
+
+const int OFF_MAX = 9223372036854775807;
+
+const int OFF_MIN = -9223372036854775808;
 
 const int OPEN_MAX = 10240;
 
@@ -87843,6 +90005,8 @@ const int OSERR_ENOTCONN = 57;
 const int OSERR_EWOULDBLOCK = 35;
 
 const int OVERFLOW = 3;
+
+const int PASS_MAX = 128;
 
 const int PATH_MAX = 1024;
 
@@ -88084,6 +90248,10 @@ const int PJMEDIA_AUDIODEV_WMME_OUT_ERROR_END = 452999;
 
 const int PJMEDIA_AUDIODEV_WMME_OUT_ERROR_START = 451999;
 
+const int PJMEDIA_AUDIO_DEV_COREAUDIO_ADVANCED_DUCKING = 0;
+
+const int PJMEDIA_AUDIO_DEV_COREAUDIO_DUCKING_LEVEL = 0;
+
 const int PJMEDIA_AUDIO_DEV_HAS_ALSA = 0;
 
 const int PJMEDIA_AUDIO_DEV_HAS_BB10 = 0;
@@ -88128,9 +90296,21 @@ const int PJMEDIA_AUD_INVALID_DEV = -3;
 
 const int PJMEDIA_AUD_MAX_DRIVERS = 16;
 
+const int PJMEDIA_AUTO_LINK_FFMPEG_LIBS = 1;
+
 const int PJMEDIA_AUTO_LINK_IPP_LIBS = 1;
 
+const int PJMEDIA_AUTO_LINK_LYRA_LIBS = 1;
+
 const int PJMEDIA_AUTO_LINK_OPENCORE_AMR_LIBS = 1;
+
+const int PJMEDIA_AUTO_LINK_OPENH264_LIBS = 1;
+
+const int PJMEDIA_AUTO_LINK_OPUS_LIBS = 1;
+
+const int PJMEDIA_AUTO_LINK_SDL_LIBS = 1;
+
+const int PJMEDIA_AUTO_LINK_VPX_LIBS = 1;
 
 const int PJMEDIA_AVI_MAX_NUM_STREAMS = 4;
 
@@ -88208,7 +90388,7 @@ const int PJMEDIA_CODEC_SPEEX_DEFAULT_QUALITY = 8;
 
 const int PJMEDIA_CODEC_VID_TOOLBOX_MAX_KEYFRAME_INTERVAL = 5;
 
-const int PJMEDIA_CONF_BACKEND = 1;
+const int PJMEDIA_CONF_BACKEND = 2;
 
 const int PJMEDIA_CONF_BRIDGE_SIGNATURE = 1346454342;
 
@@ -88222,7 +90402,9 @@ const int PJMEDIA_CONF_SWITCH_BOARD_BUF_SIZE = 1500;
 
 const int PJMEDIA_CONF_SWITCH_SIGNATURE = 1346454355;
 
-const int PJMEDIA_CONF_THREADS = 1;
+const int PJMEDIA_CONF_THREADS = 4;
+
+const int PJMEDIA_CONF_THREAD_PRIO_MAX = 2147483647;
 
 const int PJMEDIA_CONF_USE_AGC = 1;
 
@@ -88296,6 +90478,8 @@ const int PJMEDIA_ENOSNDREC = 220200;
 
 const int PJMEDIA_ENOTCOMPATIBLE = 220160;
 
+const int PJMEDIA_ENOTVALIDAVI = 220192;
+
 const int PJMEDIA_ENOTVALIDWAVE = 220180;
 
 const int PJMEDIA_EREMOTENODTMF = 220105;
@@ -88359,6 +90543,8 @@ const int PJMEDIA_G7221_DEFAULT_PCM_SHIFT = 1;
 const int PJMEDIA_G722_DEFAULT_PCM_SHIFT = 2;
 
 const int PJMEDIA_G722_STOP_PCM_SHIFT_ON_CLIPPING = 1;
+
+const String PJMEDIA_H264_DEFAULT_PROFILE_LEVEL_ID = '42000A';
 
 const int PJMEDIA_HANDLE_G722_MPEG_BUG = 1;
 
@@ -88440,8 +90626,6 @@ const int PJMEDIA_HAS_OPENCORE_AMRNB_CODEC = 0;
 
 const int PJMEDIA_HAS_OPENCORE_AMRWB_CODEC = 0;
 
-const int PJMEDIA_HAS_OPENH264 = 1;
-
 const int PJMEDIA_HAS_OPUS_CODEC = 0;
 
 const int PJMEDIA_HAS_PASSTHROUGH_CODECS = 0;
@@ -88462,8 +90646,6 @@ const int PJMEDIA_HAS_RTCP_IN_SDP = 1;
 
 const int PJMEDIA_HAS_RTCP_XR = 0;
 
-const int PJMEDIA_HAS_SDL = 1;
-
 const int PJMEDIA_HAS_SILK_CODEC = 0;
 
 const int PJMEDIA_HAS_SPEEX_AEC = 1;
@@ -88471,10 +90653,6 @@ const int PJMEDIA_HAS_SPEEX_AEC = 1;
 const int PJMEDIA_HAS_SPEEX_CODEC = 1;
 
 const int PJMEDIA_HAS_SRTP = 1;
-
-const int PJMEDIA_HAS_VIDEO = 1;
-
-const int PJMEDIA_HAS_VIDEO_TOOLBOX = 1;
 
 const int PJMEDIA_HAS_VPX_CODEC_VP8 = 1;
 
@@ -88519,6 +90697,8 @@ const int PJMEDIA_MAX_SDP_BANDW = 4;
 const int PJMEDIA_MAX_SDP_FMT = 32;
 
 const int PJMEDIA_MAX_SDP_MEDIA = 16;
+
+const int PJMEDIA_MAX_VIDEO_DEC_FRAME_SIZE = 134217728;
 
 const int PJMEDIA_MAX_VIDEO_ENC_FRAME_SIZE = 131072;
 
@@ -88609,6 +90789,8 @@ const int PJMEDIA_RTP_EREMNORFC2833 = 220107;
 const int PJMEDIA_RTP_ESESSPROBATION = 220131;
 
 const int PJMEDIA_RTP_ESESSRESTART = 220130;
+
+const int PJMEDIA_RTP_MAX_MISORDER = 100;
 
 const int PJMEDIA_RTP_NAT_PROBATION_CNT = 10;
 
@@ -88744,6 +90926,8 @@ const int PJMEDIA_SIG_PORT_STEREO = 1346458450;
 
 const int PJMEDIA_SIG_PORT_STREAM = 1346458452;
 
+const int PJMEDIA_SIG_PORT_TONEDET = 1346458692;
+
 const int PJMEDIA_SIG_PORT_TONEGEN = 1346458703;
 
 const int PJMEDIA_SIG_PORT_VID_AVI_PLAYER = 1347830102;
@@ -88813,6 +90997,8 @@ const int PJMEDIA_SRTP_DTLS_ENOPROFILE = 220244;
 const int PJMEDIA_SRTP_DTLS_EPEERNOCERT = 220241;
 
 const String PJMEDIA_SRTP_DTLS_OSSL_CIPHERS = 'DEFAULT';
+
+const int PJMEDIA_SRTP_DTLS_USE_EC_KEY = 1;
 
 const int PJMEDIA_SRTP_ECRYPTONOTMATCH = 220220;
 
@@ -88904,6 +91090,10 @@ const int PJMEDIA_TONEGEN_SINE = 1;
 
 const int PJMEDIA_TONEGEN_VOLUME = 12288;
 
+const int PJMEDIA_TONE_DETECT_DEBOUNCE_FRAMES = 3;
+
+const int PJMEDIA_TONE_DETECT_MAX_FREQS = 4;
+
 const int PJMEDIA_TRANSPORT_SO_RCVBUF_SIZE = 65536;
 
 const int PJMEDIA_TRANSPORT_SO_SNDBUF_SIZE = 65536;
@@ -88936,6 +91126,8 @@ const int PJMEDIA_VIDEO_DEV_HAS_IOS = 0;
 
 const int PJMEDIA_VIDEO_DEV_HAS_IOS_OPENGL = 0;
 
+const int PJMEDIA_VIDEO_DEV_HAS_NULL = 1;
+
 const int PJMEDIA_VIDEO_DEV_HAS_OPENGL = 0;
 
 const int PJMEDIA_VIDEO_DEV_HAS_OPENGL_ES = 0;
@@ -88966,11 +91158,19 @@ const int PJMEDIA_VID_STREAM_DECODE_MIN_DELAY_MSEC = 100;
 
 const int PJMEDIA_VID_STREAM_MIN_KEYFRAME_INTERVAL_MSEC = 1000;
 
+const int PJMEDIA_VID_STREAM_RC_MAX_DELAY_MSEC = 1000;
+
+const int PJMEDIA_VID_STREAM_RC_MIN_BANDWIDTH = 32000;
+
+const int PJMEDIA_VID_STREAM_RC_OVERHEAD_PCT = 25;
+
 const int PJMEDIA_VID_STREAM_SKIP_PACKETS_TO_REDUCE_LATENCY = 0;
 
 const int PJMEDIA_VID_STREAM_START_KEYFRAME_CNT = 5;
 
 const int PJMEDIA_VID_STREAM_START_KEYFRAME_INTERVAL_MSEC = 1000;
+
+const int PJMEDIA_WASAPI_DEV_USE_RAW_MODE = 0;
 
 const int PJMEDIA_WAVE_TAG = 1163280727;
 
@@ -88991,6 +91191,8 @@ const int PJMEDIA_WSOLA_MAX_EXPAND_MSEC = 80;
 const int PJMEDIA_WSOLA_PLC_NO_FADING = 0;
 
 const int PJMEDIA_WSOLA_TEMPLATE_LENGTH_MSEC = 5;
+
+const int PJNATH_AUTO_LINK_UPNP_LIBS = 1;
 
 const int PJNATH_EICEFAILED = 370082;
 
@@ -89050,6 +91252,8 @@ const int PJNATH_ESTUNTOOMANYATTR = 370021;
 
 const int PJNATH_ETURNINTP = 370120;
 
+const int PJNATH_ETURNTLSCERTVERIF = 370121;
+
 const int PJNATH_ICE_PRIO_STD = 1;
 
 const int PJNATH_POOL_INC_ICE_SESS = 512;
@@ -89080,7 +91284,7 @@ const int PJNATH_POOL_LEN_TURN_SESS = 1000;
 
 const int PJNATH_POOL_LEN_TURN_SOCK = 1000;
 
-const String PJNATH_STUN_SOFTWARE_NAME = 'pjnath-2.17.0';
+const String PJNATH_STUN_SOFTWARE_NAME = 'pjnath-2.18.0';
 
 const int PJSIP_ACCEPT_MULTIPLE_SDP_ANSWERS = 1;
 
@@ -89206,6 +91410,8 @@ const int PJSIP_EINVALIDQOP = 171103;
 
 const int PJSIP_EINVALIDREQURI = 171042;
 
+const int PJSIP_EINVALIDROUTEURI = 171044;
+
 const int PJSIP_EINVALIDSCHEME = 171040;
 
 const int PJSIP_EINVALIDSTATUS = 171030;
@@ -89288,6 +91494,8 @@ const int PJSIP_EVSUB_TIME_UAC_WAIT_NOTIFY = 5;
 
 const int PJSIP_EXPIRES_NOT_SPECIFIED = 4294967295;
 
+const int PJSIP_FAILED_SERVER_TIMEOUT = 1800;
+
 const int PJSIP_FOLLOW_EARLY_MEDIA_FORK = 1;
 
 const int PJSIP_GENERIC_ARRAY_MAX_COUNT = 32;
@@ -89298,11 +91506,15 @@ const int PJSIP_HAS_DIGEST_AKA_AUTH = 0;
 
 const int PJSIP_HAS_RESOLVER = 1;
 
-const int PJSIP_HAS_TLS_TRANSPORT = 0;
+const int PJSIP_HAS_SIPREC = 0;
+
+const int PJSIP_HAS_TLS_TRANSPORT = 1;
 
 const int PJSIP_HAS_TX_DATA_LIST = 0;
 
 const int PJSIP_INCLUDE_ALLOW_HDR_IN_DLG = 1;
+
+const int PJSIP_INV_ABSORB_RETRANS_AFTER_ACK = 1;
 
 const int PJSIP_INV_ACCEPT_UNKNOWN_BODY = 0;
 
@@ -89317,6 +91529,8 @@ const int PJSIP_MAX_CONTENT_LENGTH = 2147483647;
 const int PJSIP_MAX_CSEQ = 2147483647;
 
 const int PJSIP_MAX_DIALOG_COUNT = 511;
+
+const int PJSIP_MAX_FAILED_SERVERS = 16;
 
 const int PJSIP_MAX_FORWARDS_VALUE = 70;
 
@@ -89344,7 +91558,7 @@ const int PJSIP_MAX_STATUS_CODE = 999;
 
 const int PJSIP_MAX_TIMED_OUT_ENTRIES = 10;
 
-const int PJSIP_MAX_TRANSPORTS = 1024;
+const int PJSIP_MAX_TRANSPORTS = 64;
 
 const int PJSIP_MAX_TRANSPORT_USAGE = 4294967295;
 
@@ -89464,6 +91678,8 @@ const int PJSIP_RFC3261_BRANCH_LEN = 7;
 
 const int PJSIP_SAFE_MODULE = 0;
 
+const int PJSIP_SERVER_FAILOVER = 0;
+
 const int PJSIP_SESS_TIMER_DEF_SE = 1800;
 
 const int PJSIP_SESS_TIMER_RETRY_DELAY = 10;
@@ -89483,6 +91699,8 @@ const int PJSIP_T4_TIMEOUT = 5000;
 const int PJSIP_TCP_INITIAL_TIMEOUT = 0;
 
 const int PJSIP_TCP_KEEP_ALIVE_INTERVAL = 90;
+
+const int PJSIP_TCP_KEEP_ALIVE_RESPONSE = 1;
 
 const int PJSIP_TCP_TRANSPORT_BACKLOG = 5;
 
@@ -89522,6 +91740,8 @@ const int PJSIP_TLS_EUNKNOWN = 171160;
 
 const int PJSIP_TLS_KEEP_ALIVE_INTERVAL = 90;
 
+const int PJSIP_TLS_KEEP_ALIVE_RESPONSE = 1;
+
 const int PJSIP_TLS_TRANSPORT_BACKLOG = 5;
 
 const int PJSIP_TLS_TRANSPORT_DONT_CREATE_LISTENER = 0;
@@ -89553,6 +91773,8 @@ const int PJSIP_URI_USE_ORIG_USERPASS = 0;
 const int PJSTUN_MAX_ATTR = 16;
 
 const int PJSUA_ACC_MAX_PROXIES = 8;
+
+const int PJSUA_ACC_SERVER_AFFINITY_DEFAULT = 0;
 
 const int PJSUA_ACQUIRE_CALL_TIMEOUT = 2000;
 
@@ -89596,6 +91818,8 @@ const int PJSUA_HAS_SIPREC = 0;
 
 const int PJSUA_HAS_VIDEO = 1;
 
+const int PJSUA_ICE_TRANSPORT_INIT_TIMEOUT = 30000;
+
 const int PJSUA_ICE_TRANSPORT_OPTION = 0;
 
 const int PJSUA_LOCK_CODEC_DONT_USE_UPDATE = 0;
@@ -89615,6 +91839,8 @@ const int PJSUA_MAX_CONF_PORTS = 254;
 const int PJSUA_MAX_PLAYERS = 32;
 
 const int PJSUA_MAX_RECORDERS = 32;
+
+const int PJSUA_MAX_TRANSPORTS = 8;
 
 const int PJSUA_MAX_VID_WINS = 16;
 
@@ -89679,6 +91905,8 @@ const int PJ_ATOMIC_SLIST_GENERIC = 0;
 const int PJ_ATOMIC_SLIST_IMPLEMENTATION = 0;
 
 const int PJ_ATOMIC_SLIST_WIN32 = 1;
+
+const int PJ_AUTO_LINK_SSL_LIBS = 1;
 
 const int PJ_BAN_SPRINTF = 0;
 
@@ -89774,6 +92002,8 @@ const int PJ_DNS_MAX_SECTION_COUNT = 256;
 
 const int PJ_DNS_RESOLVER_BAD_NS_TTL = 60;
 
+const int PJ_DNS_RESOLVER_DISABLE_RESPONSE_SRC_CHECK = 0;
+
 const int PJ_DNS_RESOLVER_DISCARD_TRUNCATED_ANSWER = 1;
 
 const int PJ_DNS_RESOLVER_GOOD_NS_TTL = 600;
@@ -89791,6 +92021,10 @@ const int PJ_DNS_RESOLVER_QUERY_RETRANSMIT_COUNT = 5;
 const int PJ_DNS_RESOLVER_QUERY_RETRANSMIT_DELAY = 2000;
 
 const int PJ_DNS_RESOLVER_RES_BUF_SIZE = 512;
+
+const int PJ_DNS_RESOLVER_SYS_FALLBACK = 0;
+
+const int PJ_DNS_RESOLVER_SYS_FALLBACK_THREADS = 4;
 
 const int PJ_DNS_RESOLVER_TMP_BUF_SIZE = 4000;
 
@@ -89872,6 +92106,8 @@ const int PJ_FILE_IO_WIN32 = 0;
 
 const int PJ_FUNCTIONS_ARE_INLINED = 0;
 
+const int PJ_GETHOSTIP_DISABLE_LOCAL_RESOLUTION = 1;
+
 const int PJ_GRP_LOCK_DEBUG = 0;
 
 const int PJ_GUID_MAX_LENGTH = 36;
@@ -89880,9 +92116,13 @@ const int PJ_HASH_ENTRY_BUF_SIZE = 32;
 
 const int PJ_HASH_KEY_STRING = 4294967295;
 
+const int PJ_HASH_TABLE_USE_SIPHASH = 1;
+
 const int PJ_HAS_ARPA_INET_H = 1;
 
 const int PJ_HAS_ASSERT_H = 1;
+
+const int PJ_HAS_ATOMIC_QUEUE = 1;
 
 const int PJ_HAS_CTYPE_H = 1;
 
@@ -89896,35 +92136,51 @@ const int PJ_HAS_EVENT_OBJ = 1;
 
 const int PJ_HAS_EXCEPTION_NAMES = 1;
 
+const int PJ_HAS_EXECINFO_H = 1;
+
+const int PJ_HAS_FCNTL_H = 1;
+
 const int PJ_HAS_FLOATING_POINT = 1;
 
 const int PJ_HAS_HIGH_RES_TIMER = 1;
 
+const int PJ_HAS_IFADDRS_H = 1;
+
 const int PJ_HAS_INT64 = 1;
+
+const int PJ_HAS_INTTYPES_H = 1;
 
 const int PJ_HAS_IPV6 = 0;
 
-const int PJ_HAS_LINUX_SOCKET_H = 0;
+const int PJ_HAS_LIMITS_H = 1;
 
 const int PJ_HAS_LOCALTIME_R = 1;
 
 const int PJ_HAS_MALLOC = 1;
 
-const int PJ_HAS_MALLOC_H = 0;
-
-const int PJ_HAS_MSWSOCK_H = 0;
-
 const int PJ_HAS_NETDB_H = 1;
 
 const int PJ_HAS_NETINET_IN_H = 1;
 
+const int PJ_HAS_NETINET_IN_SYSTM_H = 1;
+
+const int PJ_HAS_NETINET_IP_H = 1;
+
 const int PJ_HAS_NETINET_TCP_H = 1;
+
+const int PJ_HAS_NET_IF_H = 1;
 
 const int PJ_HAS_PENTIUM = 0;
 
 const int PJ_HAS_POOL_ALT_API = 0;
 
+const int PJ_HAS_PTHREAD_SETNAME_NP = 1;
+
+const int PJ_HAS_SCHED_YIELD = 1;
+
 const int PJ_HAS_SEMAPHORE = 1;
+
+const int PJ_HAS_SEMAPHORE_H = 1;
 
 const int PJ_HAS_SETJMP_H = 1;
 
@@ -89932,11 +92188,13 @@ const int PJ_HAS_SOCKLEN_T = 1;
 
 const int PJ_HAS_SO_ERROR = 1;
 
-const int PJ_HAS_SSL_SOCK = 0;
+const int PJ_HAS_SSL_SOCK = 1;
 
 const int PJ_HAS_STDARG_H = 1;
 
 const int PJ_HAS_STDDEF_H = 1;
+
+const int PJ_HAS_STDINT_H = 1;
 
 const int PJ_HAS_STDIO_H = 1;
 
@@ -89944,7 +92202,11 @@ const int PJ_HAS_STDLIB_H = 1;
 
 const int PJ_HAS_STRICMP_ALNUM = 0;
 
+const int PJ_HAS_STRINGS_H = 1;
+
 const int PJ_HAS_STRING_H = 1;
+
+const int PJ_HAS_SYS_FILIO_H = 1;
 
 const int PJ_HAS_SYS_IOCTL_H = 1;
 
@@ -89952,11 +92214,15 @@ const int PJ_HAS_SYS_SELECT_H = 1;
 
 const int PJ_HAS_SYS_SOCKET_H = 1;
 
+const int PJ_HAS_SYS_SOCKIO_H = 1;
+
 const int PJ_HAS_SYS_TIMEB_H = 1;
 
 const int PJ_HAS_SYS_TIME_H = 1;
 
 const int PJ_HAS_SYS_TYPES_H = 1;
+
+const int PJ_HAS_SYS_UTSNAME_H = 1;
 
 const int PJ_HAS_TCP = 1;
 
@@ -89966,13 +92232,11 @@ const int PJ_HAS_TIME_H = 1;
 
 const int PJ_HAS_UNISTD_H = 1;
 
-const int PJ_HAS_WINSOCK2_H = 0;
-
-const int PJ_HAS_WINSOCK_H = 0;
-
 const int PJ_HTTP_DEFAULT_TIMEOUT = 60000;
 
 const int PJ_HTTP_HEADER_SIZE = 32;
+
+const int PJ_HTTP_MAX_CONTENT_LENGTH = 8388608;
 
 const int PJ_ICE_CANCEL_ALL = 1;
 
@@ -90011,6 +92275,8 @@ const int PJ_ICE_ST_USE_TURN_PERMANENT_PERM = 0;
 const int PJ_ICE_TA_VAL = 20;
 
 const int PJ_ICE_UFRAG_LEN = 8;
+
+const int PJ_ICE_WAIT_VALID_PAIR_TIMEOUT = 10000;
 
 const int PJ_INADDR_ANY = 0;
 
@@ -90060,9 +92326,15 @@ const int PJ_IOQUEUE_MAX_CAND_EVENTS = 16;
 
 const int PJ_IOQUEUE_MAX_EVENTS_IN_SINGLE_POLL = 16;
 
-const int PJ_IOQUEUE_MAX_HANDLES = 1024;
+const int PJ_IOQUEUE_MAX_HANDLES = 64;
 
 const int PJ_IP_HELPER_IGNORE_LOOPBACK_IF = 1;
+
+const int PJ_IS_BIG_ENDIAN = 0;
+
+const int PJ_IS_LITTLE_ENDIAN = 1;
+
+const int PJ_JSON_MAX_NESTING = 256;
 
 const int PJ_LOG_ENABLE_INDENT = 1;
 
@@ -90074,7 +92346,7 @@ const int PJ_LOG_MAX_LEVEL = 5;
 
 const int PJ_LOG_MAX_SIZE = 4000;
 
-const int PJ_LOG_SENDER_WIDTH = 14;
+const int PJ_LOG_SENDER_WIDTH = 22;
 
 const int PJ_LOG_THREAD_WIDTH = 12;
 
@@ -90082,7 +92354,7 @@ const int PJ_LOG_USE_STACK_BUFFER = 1;
 
 const int PJ_MAXINT32 = 2147483647;
 
-const int PJ_MAXLONG = 2147483647;
+const int PJ_MAXLONG = 9223372036854775807;
 
 const int PJ_MAXPATH = 260;
 
@@ -90092,7 +92364,7 @@ const int PJ_MAXUINT16 = 65535;
 
 const int PJ_MAXUINT8 = 255;
 
-const int PJ_MAXULONG = 4294967295;
+const int PJ_MAXULONG = -1;
 
 const int PJ_MAX_EXCEPTION_ID = 16;
 
@@ -90104,11 +92376,9 @@ const int PJ_MAX_SOCKOPT_PARAMS = 4;
 
 const int PJ_MININT32 = 2147483648;
 
-const int PJ_MINLONG = -2147483648;
+const int PJ_MINLONG = -9223372036854775808;
 
-const int PJ_M_ARM64 = 1;
-
-const String PJ_M_NAME = 'arm64';
+const String PJ_M_NAME = 'aarch64';
 
 const int PJ_NATIVE_ERR_POSITIVE = 1;
 
@@ -90116,13 +92386,13 @@ const int PJ_NATIVE_STRING_IS_UNICODE = 0;
 
 const int PJ_OS_HAS_CHECK_STACK = 0;
 
-const String PJ_OS_NAME = 'darwin';
+const String PJ_OS_NAME = 'aarch64-apple-darwin24.3.0';
 
 const int PJ_PERROR_TITLE_BUF_SIZE = 120;
 
 const double PJ_PI = 3.141592653589793;
 
-const int PJ_POOL_ALIGNMENT = 4;
+const int PJ_POOL_ALIGNMENT = 8;
 
 const int PJ_POOL_DEBUG = 0;
 
@@ -90168,9 +92438,27 @@ const int PJ_SOCKADDR_HAS_LEN = 1;
 
 const int PJ_SOCKADDR_IN_SIN_ZERO_LEN = 8;
 
+const int PJ_SOCKADDR_USE_GETADDRINFO = 1;
+
 const int PJ_SOCK_DISABLE_WSAECONNRESET = 1;
 
+const int PJ_SOCK_HAS_GETADDRINFO = 1;
+
+const int PJ_SOCK_HAS_GETHOSTBYNAME = 1;
+
+const int PJ_SOCK_HAS_INET_ADDR = 1;
+
 const int PJ_SOCK_HAS_INET_ATON = 1;
+
+const int PJ_SOCK_HAS_INET_NTOP = 1;
+
+const int PJ_SOCK_HAS_INET_PTON = 1;
+
+const int PJ_SOCK_HAS_IPV6_V6ONLY = 1;
+
+const int PJ_SOCK_HAS_SOCKETPAIR = 1;
+
+const int PJ_SOCK_NONBLOCK_USE_FCNTL = 0;
 
 const int PJ_SOMAXCONN = 5;
 
@@ -90180,7 +92468,7 @@ const int PJ_SSL_SEND_OP_FREE_LIST_MAX = 16;
 
 const int PJ_SSL_SEND_OP_MIN_BUF_SIZE = 4000;
 
-const int PJ_SSL_SOCK_IMP = 0;
+const int PJ_SSL_SOCK_IMP = 6;
 
 const int PJ_SSL_SOCK_IMP_APPLE = 4;
 
@@ -90201,6 +92489,8 @@ const int PJ_SSL_SOCK_MAX_CIPHERS = 256;
 const int PJ_SSL_SOCK_MAX_CURVES = 32;
 
 const String PJ_SSL_SOCK_OSSL_CIPHERS = 'HIGH:-COMPLEMENTOFDEFAULT';
+
+const int PJ_SSL_SOCK_OSSL_SESS_CACHE_SIZE = 64;
 
 const int PJ_SSL_SOCK_OSSL_USE_THREAD_CB = 1;
 
@@ -90288,13 +92578,13 @@ const int PJ_TURN_TLS_DEFAULT_PROTO = 28;
 
 const int PJ_UPNP_DEFAULT_SEARCH_TIME = 5;
 
-const int PJ_VERSION_NUM = 34668544;
+const int PJ_VERSION_NUM = 34734080;
 
 const String PJ_VERSION_NUM_EXTRA = '';
 
 const int PJ_VERSION_NUM_MAJOR = 2;
 
-const int PJ_VERSION_NUM_MINOR = 17;
+const int PJ_VERSION_NUM_MINOR = 18;
 
 const int PJ_VERSION_NUM_REV = 0;
 
@@ -90307,6 +92597,8 @@ const int PJ_WEBSOCK_MAX_RX_MSG_SIZE = 262144;
 const int PJ_WEBSOCK_RX_BUF_SIZE = 65536;
 
 const int PJ_WEBSOCK_TX_BUF_SIZE = 65536;
+
+const int PJ_XML_MAX_NESTING = 256;
 
 const int PLOSS = 6;
 
@@ -90342,11 +92634,21 @@ const int PRIO_PROCESS = 0;
 
 const int PRIO_USER = 2;
 
+const int PTHREAD_DESTRUCTOR_ITERATIONS = 4;
+
+const int PTHREAD_KEYS_MAX = 512;
+
+const int PTHREAD_STACK_MIN = 16384;
+
 const int PTRDIFF_MAX = 9223372036854775807;
 
 const int PTRDIFF_MIN = -9223372036854775808;
 
 const String P_tmpdir = '/var/tmp/';
+
+const int QUAD_MAX = 9223372036854775807;
+
+const int QUAD_MIN = -9223372036854775808;
 
 const int RAND_MAX = 2147483647;
 
@@ -90452,6 +92754,10 @@ const int SA_USERSPACE_MASK = 127;
 
 const int SA_USERTRAMP = 256;
 
+const int SCHAR_MAX = 127;
+
+const int SCHAR_MIN = -128;
+
 const int SCM_CREDS = 3;
 
 const int SCM_RIGHTS = 1;
@@ -90477,6 +92783,10 @@ const int SEGV_ACCERR = 2;
 const int SEGV_MAPERR = 1;
 
 const int SEGV_NOOP = 0;
+
+const int SHRT_MAX = 32767;
+
+const int SHRT_MIN = -32768;
 
 const int SHUT_RD = 0;
 
@@ -90714,6 +93024,8 @@ const int SIOCSPGRP = 2147775240;
 
 const int SIZE_MAX = -1;
 
+const int SIZE_T_MAX = -1;
+
 const int SI_ASYNCIO = 65540;
 
 const int SI_MESGQ = 65541;
@@ -90826,6 +93138,8 @@ const int SO_WANTMORE = 16384;
 
 const int SO_WANTOOBFLAG = 32768;
 
+const int SSIZE_MAX = 9223372036854775807;
+
 const int SS_DISABLE = 4;
 
 const int SS_ONSTACK = 1;
@@ -90853,6 +93167,40 @@ const int SYNC_VOLUME_FULLSYNC = 1;
 const int SYNC_VOLUME_WAIT = 2;
 
 const int TABLDISC = 3;
+
+const int TARGET_ABI_USES_IOS_VALUES = 1;
+
+const int TARGET_CPU_68K = 0;
+
+const int TARGET_CPU_ALPHA = 0;
+
+const int TARGET_CPU_ARM = 0;
+
+const int TARGET_CPU_ARM64 = 1;
+
+const int TARGET_CPU_MIPS = 0;
+
+const int TARGET_CPU_PPC = 0;
+
+const int TARGET_CPU_PPC64 = 0;
+
+const int TARGET_CPU_SPARC = 0;
+
+const int TARGET_CPU_X86 = 0;
+
+const int TARGET_CPU_X86_64 = 0;
+
+const int TARGET_OS_RTKIT = 0;
+
+const int TARGET_RT_64_BIT = 1;
+
+const int TARGET_RT_BIG_ENDIAN = 0;
+
+const int TARGET_RT_LITTLE_ENDIAN = 1;
+
+const int TARGET_RT_MAC_CFM = 0;
+
+const int TARGET_RT_MAC_MACHO = 1;
 
 const int TCP6_MSS = 1024;
 
@@ -91144,6 +93492,8 @@ const int TTCP_CLIENT_SND_WND = 4096;
 
 const int TTYDISC = 0;
 
+const int UCHAR_MAX = 255;
+
 const int UID_MAX = 2147483647;
 
 const int UINT16_MAX = 65535;
@@ -91174,11 +93524,19 @@ const int UINT_LEAST64_MAX = -1;
 
 const int UINT_LEAST8_MAX = 255;
 
-const int ULONG_MAX = 4294967295;
+const int UINT_MAX = 4294967295;
+
+const int ULLONG_MAX = -1;
+
+const int ULONG_MAX = -1;
 
 const int UNDERFLOW = 4;
 
+const int UQUAD_MAX = -1;
+
 const int USER_ADDR_NULL = 0;
+
+const int USHRT_MAX = 65535;
 
 /// IP addresses of the host found in the response
 final class UnnamedStruct extends ffi.Struct {
@@ -91186,7 +93544,7 @@ final class UnnamedStruct extends ffi.Struct {
   @ffi.Int()
   external int af;
 
-  external UnnamedUnion$1 ip;
+  external UnnamedUnion$1 ip$1;
 }
 
 /// Address records.
@@ -91508,8 +93866,55 @@ final class UnnamedStruct$28 extends ffi.Struct {
     ..ref.adj_level = adj_level;
 }
 
-/// Media descriptor line ("m=" line)
+/// The information for detaching port operation.
 final class UnnamedStruct$29 extends ffi.Struct {
+  /// < The port id.
+  @ffi.UnsignedInt()
+  external int port;
+
+  static ffi.Pointer<UnnamedStruct$29> $allocate(
+    ffi.Allocator $allocator, {
+    required int port,
+  }) => $allocator<UnnamedStruct$29>()..ref.port = port;
+}
+
+/// IP routing entry for IP version 4 routing
+final class UnnamedStruct$3 extends ffi.Struct {
+  /// < Local interface IP address.
+  external pj_in_addr if_addr;
+
+  /// < Destination IP address.
+  external pj_in_addr dst_addr;
+
+  /// < Destination mask.
+  external pj_in_addr mask;
+}
+
+/// The information for replacing port operation.
+final class UnnamedStruct$30 extends ffi.Struct {
+  /// < The port id.
+  @ffi.UnsignedInt()
+  external int port;
+
+  /// < The new media port to attach.
+  external ffi.Pointer<pjmedia_port> new_port;
+
+  /// < Pool for the new port's resources.
+  external ffi.Pointer<pj_pool_t> pool;
+
+  static ffi.Pointer<UnnamedStruct$30> $allocate(
+    ffi.Allocator $allocator, {
+    required int port,
+    required ffi.Pointer<pjmedia_port> new_port,
+    required ffi.Pointer<pj_pool_t> pool,
+  }) => $allocator<UnnamedStruct$30>()
+    ..ref.port = port
+    ..ref.new_port = new_port
+    ..ref.pool = pool;
+}
+
+/// Media descriptor line ("m=" line)
+final class UnnamedStruct$31 extends ffi.Struct {
   /// < Media type ("audio", "video")
   external pj_str_t media;
 
@@ -91533,20 +93938,8 @@ final class UnnamedStruct$29 extends ffi.Struct {
   external ffi.Array<pj_str_t> fmt;
 }
 
-/// IP routing entry for IP version 4 routing
-final class UnnamedStruct$3 extends ffi.Struct {
-  /// < Local interface IP address.
-  external pj_in_addr if_addr;
-
-  /// < Destination IP address.
-  external pj_in_addr dst_addr;
-
-  /// < Destination mask.
-  external pj_in_addr mask;
-}
-
 /// Session origin (o= line)
-final class UnnamedStruct$30 extends ffi.Struct {
+final class UnnamedStruct$32 extends ffi.Struct {
   /// < User
   external pj_str_t user;
 
@@ -91569,7 +93962,7 @@ final class UnnamedStruct$30 extends ffi.Struct {
 }
 
 /// Session time (t= line)
-final class UnnamedStruct$31 extends ffi.Struct {
+final class UnnamedStruct$33 extends ffi.Struct {
   /// < Start time.
   @pj_uint_t()
   external int start;
@@ -91578,16 +93971,16 @@ final class UnnamedStruct$31 extends ffi.Struct {
   @pj_uint_t()
   external int stop;
 
-  static ffi.Pointer<UnnamedStruct$31> $allocate(
+  static ffi.Pointer<UnnamedStruct$33> $allocate(
     ffi.Allocator $allocator, {
     required int start,
     required int stop,
-  }) => $allocator<UnnamedStruct$31>()
+  }) => $allocator<UnnamedStruct$33>()
     ..ref.start = start
     ..ref.stop = stop;
 }
 
-final class UnnamedStruct$32 extends ffi.Struct {
+final class UnnamedStruct$34 extends ffi.Struct {
   /// < The ASCI identification for the digit.
   @ffi.Char()
   external int digit;
@@ -91600,43 +93993,43 @@ final class UnnamedStruct$32 extends ffi.Struct {
   @ffi.Short()
   external int freq2;
 
-  static ffi.Pointer<UnnamedStruct$32> $allocate(
+  static ffi.Pointer<UnnamedStruct$34> $allocate(
     ffi.Allocator $allocator, {
     required int digit,
     required int freq1,
     required int freq2,
-  }) => $allocator<UnnamedStruct$32>()
+  }) => $allocator<UnnamedStruct$34>()
     ..ref.digit = digit
     ..ref.freq1 = freq1
     ..ref.freq2 = freq2;
 }
 
 /// The information for adding port operation.
-final class UnnamedStruct$33 extends ffi.Struct {
+final class UnnamedStruct$35 extends ffi.Struct {
   /// < The port id.
   @ffi.UnsignedInt()
   external int port;
 
-  static ffi.Pointer<UnnamedStruct$33> $allocate(
+  static ffi.Pointer<UnnamedStruct$35> $allocate(
     ffi.Allocator $allocator, {
     required int port,
-  }) => $allocator<UnnamedStruct$33>()..ref.port = port;
+  }) => $allocator<UnnamedStruct$35>()..ref.port = port;
 }
 
 /// The information for removing port operation.
-final class UnnamedStruct$34 extends ffi.Struct {
+final class UnnamedStruct$36 extends ffi.Struct {
   /// < The port id.
   @ffi.UnsignedInt()
   external int port;
 
-  static ffi.Pointer<UnnamedStruct$34> $allocate(
+  static ffi.Pointer<UnnamedStruct$36> $allocate(
     ffi.Allocator $allocator, {
     required int port,
-  }) => $allocator<UnnamedStruct$34>()..ref.port = port;
+  }) => $allocator<UnnamedStruct$36>()..ref.port = port;
 }
 
 /// The information for connecting port operation.
-final class UnnamedStruct$35 extends ffi.Struct {
+final class UnnamedStruct$37 extends ffi.Struct {
   /// < The source port id. For multiple port
   /// operation, this will be set to -1.
   @ffi.UnsignedInt()
@@ -91648,17 +94041,17 @@ final class UnnamedStruct$35 extends ffi.Struct {
   @ffi.UnsignedInt()
   external int sink;
 
-  static ffi.Pointer<UnnamedStruct$35> $allocate(
+  static ffi.Pointer<UnnamedStruct$37> $allocate(
     ffi.Allocator $allocator, {
     required int src,
     required int sink,
-  }) => $allocator<UnnamedStruct$35>()
+  }) => $allocator<UnnamedStruct$37>()
     ..ref.src = src
     ..ref.sink = sink;
 }
 
 /// The information for disconnecting port operation.
-final class UnnamedStruct$36 extends ffi.Struct {
+final class UnnamedStruct$38 extends ffi.Struct {
   /// < The source port id. For multiple port
   /// operation, this will be set to -1.
   @ffi.UnsignedInt()
@@ -91670,107 +94063,25 @@ final class UnnamedStruct$36 extends ffi.Struct {
   @ffi.UnsignedInt()
   external int sink;
 
-  static ffi.Pointer<UnnamedStruct$36> $allocate(
+  static ffi.Pointer<UnnamedStruct$38> $allocate(
     ffi.Allocator $allocator, {
     required int src,
     required int sink,
-  }) => $allocator<UnnamedStruct$36>()
+  }) => $allocator<UnnamedStruct$38>()
     ..ref.src = src
     ..ref.sink = sink;
 }
 
 /// The information for updating port operation.
-final class UnnamedStruct$37 extends ffi.Struct {
+final class UnnamedStruct$39 extends ffi.Struct {
   /// < The port id.
   @ffi.UnsignedInt()
   external int port;
 
-  static ffi.Pointer<UnnamedStruct$37> $allocate(
-    ffi.Allocator $allocator, {
-    required int port,
-  }) => $allocator<UnnamedStruct$37>()..ref.port = port;
-}
-
-/// This structure describes RIFF WAVE file header
-@ffi.Packed(2)
-final class UnnamedStruct$38 extends ffi.Struct {
-  /// < "RIFF" ASCII tag.
-  @pj_uint32_t()
-  external int riff;
-
-  /// < File length minus 8 bytes
-  @pj_uint32_t()
-  external int file_len;
-
-  /// < "WAVE" ASCII tag.
-  @pj_uint32_t()
-  external int wave;
-
-  static ffi.Pointer<UnnamedStruct$38> $allocate(
-    ffi.Allocator $allocator, {
-    required int riff,
-    required int file_len,
-    required int wave,
-  }) => $allocator<UnnamedStruct$38>()
-    ..ref.riff = riff
-    ..ref.file_len = file_len
-    ..ref.wave = wave;
-}
-
-/// This structure describes format chunks/header
-@ffi.Packed(2)
-final class UnnamedStruct$39 extends ffi.Struct {
-  /// < "fmt " ASCII tag.
-  @pj_uint32_t()
-  external int fmt;
-
-  /// < 16 for PCM.
-  @pj_uint32_t()
-  external int len;
-
-  /// < 1 for PCM
-  @pj_uint16_t()
-  external int fmt_tag;
-
-  /// < Number of channels.
-  @pj_uint16_t()
-  external int nchan;
-
-  /// < Sampling rate.
-  @pj_uint32_t()
-  external int sample_rate;
-
-  /// < Average bytes per second.
-  @pj_uint32_t()
-  external int bytes_per_sec;
-
-  /// < nchannels * bits / 8
-  @pj_uint16_t()
-  external int block_align;
-
-  /// < Bits per sample.
-  @pj_uint16_t()
-  external int bits_per_sample;
-
   static ffi.Pointer<UnnamedStruct$39> $allocate(
     ffi.Allocator $allocator, {
-    required int fmt,
-    required int len,
-    required int fmt_tag,
-    required int nchan,
-    required int sample_rate,
-    required int bytes_per_sec,
-    required int block_align,
-    required int bits_per_sample,
-  }) => $allocator<UnnamedStruct$39>()
-    ..ref.fmt = fmt
-    ..ref.len = len
-    ..ref.fmt_tag = fmt_tag
-    ..ref.nchan = nchan
-    ..ref.sample_rate = sample_rate
-    ..ref.bytes_per_sec = bytes_per_sec
-    ..ref.block_align = block_align
-    ..ref.bits_per_sample = bits_per_sample;
+    required int port,
+  }) => $allocator<UnnamedStruct$39>()..ref.port = port;
 }
 
 /// Array of options to be applied.
@@ -91803,9 +94114,91 @@ final class UnnamedStruct$4 extends ffi.Struct {
     ..ref.optlen = optlen;
 }
 
-/// The data header preceeds the actual data in the file.
+/// This structure describes RIFF WAVE file header
 @ffi.Packed(2)
 final class UnnamedStruct$40 extends ffi.Struct {
+  /// < "RIFF" ASCII tag.
+  @pj_uint32_t()
+  external int riff;
+
+  /// < File length minus 8 bytes
+  @pj_uint32_t()
+  external int file_len;
+
+  /// < "WAVE" ASCII tag.
+  @pj_uint32_t()
+  external int wave;
+
+  static ffi.Pointer<UnnamedStruct$40> $allocate(
+    ffi.Allocator $allocator, {
+    required int riff,
+    required int file_len,
+    required int wave,
+  }) => $allocator<UnnamedStruct$40>()
+    ..ref.riff = riff
+    ..ref.file_len = file_len
+    ..ref.wave = wave;
+}
+
+/// This structure describes format chunks/header
+@ffi.Packed(2)
+final class UnnamedStruct$41 extends ffi.Struct {
+  /// < "fmt " ASCII tag.
+  @pj_uint32_t()
+  external int fmt;
+
+  /// < 16 for PCM.
+  @pj_uint32_t()
+  external int len;
+
+  /// < 1 for PCM
+  @pj_uint16_t()
+  external int fmt_tag;
+
+  /// < Number of channels.
+  @pj_uint16_t()
+  external int nchan;
+
+  /// < Sampling rate.
+  @pj_uint32_t()
+  external int sample_rate;
+
+  /// < Average bytes per second.
+  @pj_uint32_t()
+  external int bytes_per_sec;
+
+  /// < nchannels * bits / 8
+  @pj_uint16_t()
+  external int block_align;
+
+  /// < Bits per sample.
+  @pj_uint16_t()
+  external int bits_per_sample;
+
+  static ffi.Pointer<UnnamedStruct$41> $allocate(
+    ffi.Allocator $allocator, {
+    required int fmt,
+    required int len,
+    required int fmt_tag,
+    required int nchan,
+    required int sample_rate,
+    required int bytes_per_sec,
+    required int block_align,
+    required int bits_per_sample,
+  }) => $allocator<UnnamedStruct$41>()
+    ..ref.fmt = fmt
+    ..ref.len = len
+    ..ref.fmt_tag = fmt_tag
+    ..ref.nchan = nchan
+    ..ref.sample_rate = sample_rate
+    ..ref.bytes_per_sec = bytes_per_sec
+    ..ref.block_align = block_align
+    ..ref.bits_per_sample = bits_per_sample;
+}
+
+/// The data header preceeds the actual data in the file.
+@ffi.Packed(2)
+final class UnnamedStruct$42 extends ffi.Struct {
   /// < "data" ASCII tag.
   @pj_uint32_t()
   external int data$1;
@@ -91814,11 +94207,11 @@ final class UnnamedStruct$40 extends ffi.Struct {
   @pj_uint32_t()
   external int len;
 
-  static ffi.Pointer<UnnamedStruct$40> $allocate(
+  static ffi.Pointer<UnnamedStruct$42> $allocate(
     ffi.Allocator $allocator, {
     required int data$1,
     required int len,
-  }) => $allocator<UnnamedStruct$40>()
+  }) => $allocator<UnnamedStruct$42>()
     ..ref.data$1 = data$1
     ..ref.len = len;
 }
@@ -91830,7 +94223,7 @@ final class UnnamedStruct$40 extends ffi.Struct {
 /// will be copied from the original INVITE to make sure that the CANCEL
 /// request goes to the same physical network address as the INVITE
 /// request.
-final class UnnamedStruct$41 extends ffi.Struct {
+final class UnnamedStruct$43 extends ffi.Struct {
   /// Server name.
   external pj_str_t name;
 
@@ -91844,7 +94237,7 @@ final class UnnamedStruct$41 extends ffi.Struct {
 
 /// Transport information, only valid during on_tx_request() and
 /// on_tx_response() callback.
-final class UnnamedStruct$42 extends ffi.Struct {
+final class UnnamedStruct$44 extends ffi.Struct {
   /// < Transport being used.
   external ffi.Pointer<pjsip_transport> transport;
 
@@ -91866,7 +94259,7 @@ final class UnnamedStruct$42 extends ffi.Struct {
 
 /// tp_info is part of rdata that remains static for the duration of the
 /// buffer. It is initialized when the buffer was created by transport.
-final class UnnamedStruct$43 extends ffi.Struct {
+final class UnnamedStruct$45 extends ffi.Struct {
   /// Memory pool for this buffer.
   external ffi.Pointer<pj_pool_t> pool;
 
@@ -91882,7 +94275,7 @@ final class UnnamedStruct$43 extends ffi.Struct {
 
 /// pkt_info is initialized by transport when it receives an incoming
 /// packet.
-final class UnnamedStruct$44 extends ffi.Struct {
+final class UnnamedStruct$46 extends ffi.Struct {
   /// Time when the message was received.
   external pj_time_val timestamp;
 
@@ -91916,7 +94309,7 @@ final class UnnamedStruct$44 extends ffi.Struct {
 
 /// msg_info is initialized by transport mgr (tpmgr) before this buffer
 /// is passed to endpoint.
-final class UnnamedStruct$45 extends ffi.Struct {
+final class UnnamedStruct$47 extends ffi.Struct {
   /// Start of msg buffer.
   external ffi.Pointer<ffi.Char> msg_buf;
 
@@ -91976,56 +94369,21 @@ final class UnnamedStruct$45 extends ffi.Struct {
 
 /// endpt_info is initialized by endpoint after this buffer reaches
 /// endpoint.
-final class UnnamedStruct$46 extends ffi.Struct {
+final class UnnamedStruct$48 extends ffi.Struct {
   /// Data attached by modules to this message.
   @ffi.Array.multi([32])
   external ffi.Array<ffi.Pointer<ffi.Void>> mod_data;
 }
 
 /// Timer event.
-final class UnnamedStruct$47 extends ffi.Struct {
+final class UnnamedStruct$49 extends ffi.Struct {
   /// < The timer entry.
   external ffi.Pointer<pj_timer_entry> entry;
 
-  static ffi.Pointer<UnnamedStruct$47> $allocate(
-    ffi.Allocator $allocator, {
-    required ffi.Pointer<pj_timer_entry> entry,
-  }) => $allocator<UnnamedStruct$47>()..ref.entry = entry;
-}
-
-/// Transaction state has changed event.
-final class UnnamedStruct$48 extends ffi.Struct {
-  external UnnamedUnion$12 src;
-
-  /// < The transaction.
-  external ffi.Pointer<pjsip_transaction> tsx;
-
-  /// < Previous state.
-  @ffi.Int()
-  external int prev_state;
-
-  /// < Type of event source:
-  /// - PJSIP_EVENT_TX_MSG
-  /// - PJSIP_EVENT_RX_MSG,
-  /// - PJSIP_EVENT_TRANSPORT_ERROR
-  /// - PJSIP_EVENT_TIMER
-  /// - PJSIP_EVENT_USER
-  @ffi.UnsignedInt()
-  external int typeAsInt;
-
-  pjsip_event_id_e get type => pjsip_event_id_e.fromValue(typeAsInt);
-  set type(pjsip_event_id_e value) => typeAsInt = value.value;
-}
-
-/// Message transmission event.
-final class UnnamedStruct$49 extends ffi.Struct {
-  /// < The transmit data buffer.
-  external ffi.Pointer<pjsip_tx_data> tdata;
-
   static ffi.Pointer<UnnamedStruct$49> $allocate(
     ffi.Allocator $allocator, {
-    required ffi.Pointer<pjsip_tx_data> tdata,
-  }) => $allocator<UnnamedStruct$49>()..ref.tdata = tdata;
+    required ffi.Pointer<pj_timer_entry> entry,
+  }) => $allocator<UnnamedStruct$49>()..ref.entry = entry;
 }
 
 /// This structure contains static data for performing authentication.
@@ -92055,36 +94413,71 @@ final class UnnamedStruct$5 extends ffi.Struct {
   external pj_str_t nonce;
 }
 
-/// Transmission error event.
+/// Transaction state has changed event.
 final class UnnamedStruct$50 extends ffi.Struct {
+  external UnnamedUnion$12 src;
+
+  /// < The transaction.
+  external ffi.Pointer<pjsip_transaction> tsx;
+
+  /// < Previous state.
+  @ffi.Int()
+  external int prev_state;
+
+  /// < Type of event source:
+  /// - PJSIP_EVENT_TX_MSG
+  /// - PJSIP_EVENT_RX_MSG,
+  /// - PJSIP_EVENT_TRANSPORT_ERROR
+  /// - PJSIP_EVENT_TIMER
+  /// - PJSIP_EVENT_USER
+  @ffi.UnsignedInt()
+  external int typeAsInt;
+
+  pjsip_event_id_e get type => pjsip_event_id_e.fromValue(typeAsInt);
+  set type(pjsip_event_id_e value) => typeAsInt = value.value;
+}
+
+/// Message transmission event.
+final class UnnamedStruct$51 extends ffi.Struct {
+  /// < The transmit data buffer.
+  external ffi.Pointer<pjsip_tx_data> tdata;
+
+  static ffi.Pointer<UnnamedStruct$51> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<pjsip_tx_data> tdata,
+  }) => $allocator<UnnamedStruct$51>()..ref.tdata = tdata;
+}
+
+/// Transmission error event.
+final class UnnamedStruct$52 extends ffi.Struct {
   /// < The transmit data.
   external ffi.Pointer<pjsip_tx_data> tdata;
 
   /// < The transaction.
   external ffi.Pointer<pjsip_transaction> tsx;
 
-  static ffi.Pointer<UnnamedStruct$50> $allocate(
+  static ffi.Pointer<UnnamedStruct$52> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<pjsip_tx_data> tdata,
     required ffi.Pointer<pjsip_transaction> tsx,
-  }) => $allocator<UnnamedStruct$50>()
+  }) => $allocator<UnnamedStruct$52>()
     ..ref.tdata = tdata
     ..ref.tsx = tsx;
 }
 
 /// Message arrival event.
-final class UnnamedStruct$51 extends ffi.Struct {
+final class UnnamedStruct$53 extends ffi.Struct {
   /// < The receive data buffer.
   external ffi.Pointer<pjsip_rx_data> rdata$1;
 
-  static ffi.Pointer<UnnamedStruct$51> $allocate(
+  static ffi.Pointer<UnnamedStruct$53> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<pjsip_rx_data> rdata$1,
-  }) => $allocator<UnnamedStruct$51>()..ref.rdata$1 = rdata$1;
+  }) => $allocator<UnnamedStruct$53>()..ref.rdata$1 = rdata$1;
 }
 
 /// User event.
-final class UnnamedStruct$52 extends ffi.Struct {
+final class UnnamedStruct$54 extends ffi.Struct {
   /// < User data 1.
   external ffi.Pointer<ffi.Void> user1;
 
@@ -92097,13 +94490,13 @@ final class UnnamedStruct$52 extends ffi.Struct {
   /// < User data 4.
   external ffi.Pointer<ffi.Void> user4;
 
-  static ffi.Pointer<UnnamedStruct$52> $allocate(
+  static ffi.Pointer<UnnamedStruct$54> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<ffi.Void> user1,
     required ffi.Pointer<ffi.Void> user2,
     required ffi.Pointer<ffi.Void> user3,
     required ffi.Pointer<ffi.Void> user4,
-  }) => $allocator<UnnamedStruct$52>()
+  }) => $allocator<UnnamedStruct$54>()
     ..ref.user1 = user1
     ..ref.user2 = user2
     ..ref.user3 = user3
@@ -92114,7 +94507,7 @@ final class UnnamedStruct$52 extends ffi.Struct {
 /// is being used, the \a data field of this #pjsip_cred_info is
 /// not used, but it still must be initialized to an empty string.
 /// Please see \ref PJSIP_AUTH_AKA_API for more information.
-final class UnnamedStruct$53 extends ffi.Struct {
+final class UnnamedStruct$55 extends ffi.Struct {
   /// < Permanent subscriber key.
   external pj_str_t k;
 
@@ -92128,7 +94521,7 @@ final class UnnamedStruct$53 extends ffi.Struct {
   external pjsip_cred_cb cb;
 }
 
-final class UnnamedStruct$54 extends ffi.Struct {
+final class UnnamedStruct$56 extends ffi.Struct {
   /// < Dialog-Info state
   external pj_str_t dialog_info_state;
 
@@ -92178,7 +94571,7 @@ final class UnnamedStruct$54 extends ffi.Struct {
   external pj_str_t remote_target_uri;
 }
 
-final class UnnamedStruct$55 extends ffi.Struct {
+final class UnnamedStruct$57 extends ffi.Struct {
   /// < Basic status/availability.
   @pj_bool_t()
   external int basic_open;
@@ -92203,19 +94596,19 @@ final class UnnamedStruct$55 extends ffi.Struct {
 }
 
 /// Audio stream
-final class UnnamedStruct$56 extends ffi.Struct {
+final class UnnamedStruct$58 extends ffi.Struct {
   /// The conference port number for the call.
   @pjsua_conf_port_id()
   external int conf_slot;
 
-  static ffi.Pointer<UnnamedStruct$56> $allocate(
+  static ffi.Pointer<UnnamedStruct$58> $allocate(
     ffi.Allocator $allocator, {
     required int conf_slot,
-  }) => $allocator<UnnamedStruct$56>()..ref.conf_slot = conf_slot;
+  }) => $allocator<UnnamedStruct$58>()..ref.conf_slot = conf_slot;
 }
 
 /// Video stream
-final class UnnamedStruct$57 extends ffi.Struct {
+final class UnnamedStruct$59 extends ffi.Struct {
   /// The window id for incoming video, if any, or
   /// PJSUA_INVALID_ID.
   @pjsua_vid_win_id()
@@ -92236,49 +94629,17 @@ final class UnnamedStruct$57 extends ffi.Struct {
   @pjmedia_vid_dev_index()
   external int cap_dev;
 
-  static ffi.Pointer<UnnamedStruct$57> $allocate(
+  static ffi.Pointer<UnnamedStruct$59> $allocate(
     ffi.Allocator $allocator, {
     required int win_in,
     required int dec_slot,
     required int enc_slot,
     required int cap_dev,
-  }) => $allocator<UnnamedStruct$57>()
+  }) => $allocator<UnnamedStruct$59>()
     ..ref.win_in = win_in
     ..ref.dec_slot = dec_slot
     ..ref.enc_slot = enc_slot
     ..ref.cap_dev = cap_dev;
-}
-
-/// Internal
-final class UnnamedStruct$58 extends ffi.Struct {
-  @ffi.Array.multi([256])
-  external ffi.Array<ffi.Char> local_info;
-
-  @ffi.Array.multi([256])
-  external ffi.Array<ffi.Char> local_contact;
-
-  @ffi.Array.multi([256])
-  external ffi.Array<ffi.Char> remote_info;
-
-  @ffi.Array.multi([256])
-  external ffi.Array<ffi.Char> remote_contact;
-
-  @ffi.Array.multi([128])
-  external ffi.Array<ffi.Char> call_id;
-
-  @ffi.Array.multi([128])
-  external ffi.Array<ffi.Char> last_status_text;
-}
-
-/// The information from listener restart operation.
-final class UnnamedStruct$59 extends ffi.Struct {
-  @ffi.Int()
-  external int transport_id;
-
-  static ffi.Pointer<UnnamedStruct$59> $allocate(
-    ffi.Allocator $allocator, {
-    required int transport_id,
-  }) => $allocator<UnnamedStruct$59>()..ref.transport_id = transport_id;
 }
 
 /// This structure contains callback to be called by the framework
@@ -92484,19 +94845,51 @@ final class UnnamedStruct$6 extends ffi.Struct {
     ..ref.verify_nonce = verify_nonce;
 }
 
-/// The information from shutdown transport.
+/// Internal
 final class UnnamedStruct$60 extends ffi.Struct {
+  @ffi.Array.multi([256])
+  external ffi.Array<ffi.Char> local_info;
+
+  @ffi.Array.multi([256])
+  external ffi.Array<ffi.Char> local_contact;
+
+  @ffi.Array.multi([256])
+  external ffi.Array<ffi.Char> remote_info;
+
+  @ffi.Array.multi([256])
+  external ffi.Array<ffi.Char> remote_contact;
+
+  @ffi.Array.multi([128])
+  external ffi.Array<ffi.Char> call_id;
+
+  @ffi.Array.multi([128])
+  external ffi.Array<ffi.Char> last_status_text;
+}
+
+/// The information from listener restart operation.
+final class UnnamedStruct$61 extends ffi.Struct {
+  @ffi.Int()
+  external int transport_id;
+
+  static ffi.Pointer<UnnamedStruct$61> $allocate(
+    ffi.Allocator $allocator, {
+    required int transport_id,
+  }) => $allocator<UnnamedStruct$61>()..ref.transport_id = transport_id;
+}
+
+/// The information from shutdown transport.
+final class UnnamedStruct$62 extends ffi.Struct {
   @ffi.Int()
   external int acc_id;
 
-  static ffi.Pointer<UnnamedStruct$60> $allocate(
+  static ffi.Pointer<UnnamedStruct$62> $allocate(
     ffi.Allocator $allocator, {
     required int acc_id,
-  }) => $allocator<UnnamedStruct$60>()..ref.acc_id = acc_id;
+  }) => $allocator<UnnamedStruct$62>()..ref.acc_id = acc_id;
 }
 
 /// The information from updating contact.
-final class UnnamedStruct$61 extends ffi.Struct {
+final class UnnamedStruct$63 extends ffi.Struct {
   @pjsua_acc_id()
   external int acc_id;
 
@@ -92508,53 +94901,53 @@ final class UnnamedStruct$61 extends ffi.Struct {
   @ffi.Int()
   external int code;
 
-  static ffi.Pointer<UnnamedStruct$61> $allocate(
+  static ffi.Pointer<UnnamedStruct$63> $allocate(
     ffi.Allocator $allocator, {
     required int acc_id,
     required int is_register,
     required int code,
-  }) => $allocator<UnnamedStruct$61>()
+  }) => $allocator<UnnamedStruct$63>()
     ..ref.acc_id = acc_id
     ..ref.is_register = is_register
     ..ref.code = code;
 }
 
 /// The information from hanging up call operation.
-final class UnnamedStruct$62 extends ffi.Struct {
+final class UnnamedStruct$64 extends ffi.Struct {
   @pjsua_acc_id()
   external int acc_id;
 
   @pjsua_call_id()
   external int call_id;
 
-  static ffi.Pointer<UnnamedStruct$62> $allocate(
+  static ffi.Pointer<UnnamedStruct$64> $allocate(
     ffi.Allocator $allocator, {
     required int acc_id,
     required int call_id,
-  }) => $allocator<UnnamedStruct$62>()
+  }) => $allocator<UnnamedStruct$64>()
     ..ref.acc_id = acc_id
     ..ref.call_id = call_id;
 }
 
 /// The information from re-Invite call operation.
-final class UnnamedStruct$63 extends ffi.Struct {
+final class UnnamedStruct$65 extends ffi.Struct {
   @pjsua_acc_id()
   external int acc_id;
 
   @pjsua_call_id()
   external int call_id;
 
-  static ffi.Pointer<UnnamedStruct$63> $allocate(
+  static ffi.Pointer<UnnamedStruct$65> $allocate(
     ffi.Allocator $allocator, {
     required int acc_id,
     required int call_id,
-  }) => $allocator<UnnamedStruct$63>()
+  }) => $allocator<UnnamedStruct$65>()
     ..ref.acc_id = acc_id
     ..ref.call_id = call_id;
 }
 
 /// Internal.
-final class UnnamedStruct$64 extends ffi.Struct {
+final class UnnamedStruct$66 extends ffi.Struct {
   @ffi.Array.multi([256])
   external ffi.Array<ffi.Char> local_info;
 
@@ -92563,7 +94956,7 @@ final class UnnamedStruct$64 extends ffi.Struct {
 }
 
 /// Global settings.
-final class UnnamedStruct$65 extends ffi.Struct {
+final class UnnamedStruct$67 extends ffi.Struct {
   /// Specify port number should be allowed to appear in To and From
   /// header. Note that RFC 3261 disallow this, see Table 1 in section
   /// 19.1.1 of the RFC.
@@ -92670,7 +95063,28 @@ final class UnnamedStruct$65 extends ffi.Struct {
   @pj_bool_t()
   external int keep_inv_after_tsx_timeout;
 
-  static ffi.Pointer<UnnamedStruct$65> $allocate(
+  /// Remember the servers that fail, and list them after the other
+  /// addresses of a destination, see #pjsip_resolver_set_server_failed().
+  /// Also send a request that gets no answer or a 503 again to the next
+  /// address, see #pjsip_endpt_send_request(). An application that
+  /// sends such requests to another server by itself should keep this
+  /// disabled. PJSUA applies pjsua_config.server_failover to this when
+  /// that differs from the default.
+  ///
+  /// Default is PJSIP_SERVER_FAILOVER.
+  @pj_bool_t()
+  external int server_failover;
+
+  /// Maximum number of seconds the library remembers a server address
+  /// that has failed and lists it after the other addresses of a
+  /// destination. Zero disables this. The marks set by the application
+  /// with #pjsip_endpt_set_server_failed() are not affected.
+  ///
+  /// Default is PJSIP_FAILED_SERVER_TIMEOUT.
+  @ffi.UnsignedInt()
+  external int failed_server_timeout;
+
+  static ffi.Pointer<UnnamedStruct$67> $allocate(
     ffi.Allocator $allocator, {
     required int allow_port_in_fromto_hdr,
     required int accept_replace_in_early_state,
@@ -92685,7 +95099,9 @@ final class UnnamedStruct$65 extends ffi.Struct {
     required int use_compact_form,
     required int accept_multiple_sdp_answers,
     required int keep_inv_after_tsx_timeout,
-  }) => $allocator<UnnamedStruct$65>()
+    required int server_failover,
+    required int failed_server_timeout,
+  }) => $allocator<UnnamedStruct$67>()
     ..ref.allow_port_in_fromto_hdr = allow_port_in_fromto_hdr
     ..ref.accept_replace_in_early_state = accept_replace_in_early_state
     ..ref.allow_tx_hash_in_uri = allow_tx_hash_in_uri
@@ -92698,11 +95114,13 @@ final class UnnamedStruct$65 extends ffi.Struct {
     ..ref.disable_secure_dlg_check = disable_secure_dlg_check
     ..ref.use_compact_form = use_compact_form
     ..ref.accept_multiple_sdp_answers = accept_multiple_sdp_answers
-    ..ref.keep_inv_after_tsx_timeout = keep_inv_after_tsx_timeout;
+    ..ref.keep_inv_after_tsx_timeout = keep_inv_after_tsx_timeout
+    ..ref.server_failover = server_failover
+    ..ref.failed_server_timeout = failed_server_timeout;
 }
 
 /// Transaction layer settings.
-final class UnnamedStruct$66 extends ffi.Struct {
+final class UnnamedStruct$68 extends ffi.Struct {
   /// Maximum number of transactions. The value is initialized with
   /// PJSIP_MAX_TSX_COUNT
   @ffi.UnsignedInt()
@@ -92729,14 +95147,14 @@ final class UnnamedStruct$66 extends ffi.Struct {
   @ffi.UnsignedInt()
   external int td;
 
-  static ffi.Pointer<UnnamedStruct$66> $allocate(
+  static ffi.Pointer<UnnamedStruct$68> $allocate(
     ffi.Allocator $allocator, {
     required int max_count,
     required int t1,
     required int t2,
     required int t4,
     required int td,
-  }) => $allocator<UnnamedStruct$66>()
+  }) => $allocator<UnnamedStruct$68>()
     ..ref.max_count = max_count
     ..ref.t1 = t1
     ..ref.t2 = t2
@@ -92745,7 +95163,7 @@ final class UnnamedStruct$66 extends ffi.Struct {
 }
 
 /// Client registration settings.
-final class UnnamedStruct$67 extends ffi.Struct {
+final class UnnamedStruct$69 extends ffi.Struct {
   /// Specify whether client registration should check for its
   /// registered contact in Contact header of successful REGISTER
   /// response to determine whether registration has been successful.
@@ -92766,47 +95184,13 @@ final class UnnamedStruct$67 extends ffi.Struct {
   @pj_bool_t()
   external int add_xuid_param;
 
-  static ffi.Pointer<UnnamedStruct$67> $allocate(
+  static ffi.Pointer<UnnamedStruct$69> $allocate(
     ffi.Allocator $allocator, {
     required int check_contact,
     required int add_xuid_param,
-  }) => $allocator<UnnamedStruct$67>()
+  }) => $allocator<UnnamedStruct$69>()
     ..ref.check_contact = check_contact
     ..ref.add_xuid_param = add_xuid_param;
-}
-
-/// TCP transport settings
-final class UnnamedStruct$68 extends ffi.Struct {
-  /// Set the interval to send keep-alive packet for TCP transports.
-  /// If the value is zero, keep-alive will be disabled for TCP.
-  ///
-  /// Default is PJSIP_TCP_KEEP_ALIVE_INTERVAL.
-  @ffi.Long()
-  external int keep_alive_interval;
-
-  static ffi.Pointer<UnnamedStruct$68> $allocate(
-    ffi.Allocator $allocator, {
-    required int keep_alive_interval,
-  }) =>
-      $allocator<UnnamedStruct$68>()
-        ..ref.keep_alive_interval = keep_alive_interval;
-}
-
-/// TLS transport settings
-final class UnnamedStruct$69 extends ffi.Struct {
-  /// Set the interval to send keep-alive packet for TLS transports.
-  /// If the value is zero, keep-alive will be disabled for TLS.
-  ///
-  /// Default is PJSIP_TLS_KEEP_ALIVE_INTERVAL.
-  @ffi.Long()
-  external int keep_alive_interval;
-
-  static ffi.Pointer<UnnamedStruct$69> $allocate(
-    ffi.Allocator $allocator, {
-    required int keep_alive_interval,
-  }) =>
-      $allocator<UnnamedStruct$69>()
-        ..ref.keep_alive_interval = keep_alive_interval;
 }
 
 /// Component specific settings, which will override the settings in
@@ -92866,9 +95250,43 @@ final class UnnamedStruct$7 extends ffi.Struct {
   external int so_sndbuf_size;
 }
 
+/// TCP transport settings
+final class UnnamedStruct$70 extends ffi.Struct {
+  /// Set the interval to send keep-alive packet for TCP transports.
+  /// If the value is zero, keep-alive will be disabled for TCP.
+  ///
+  /// Default is PJSIP_TCP_KEEP_ALIVE_INTERVAL.
+  @ffi.Long()
+  external int keep_alive_interval;
+
+  static ffi.Pointer<UnnamedStruct$70> $allocate(
+    ffi.Allocator $allocator, {
+    required int keep_alive_interval,
+  }) =>
+      $allocator<UnnamedStruct$70>()
+        ..ref.keep_alive_interval = keep_alive_interval;
+}
+
+/// TLS transport settings
+final class UnnamedStruct$71 extends ffi.Struct {
+  /// Set the interval to send keep-alive packet for TLS transports.
+  /// If the value is zero, keep-alive will be disabled for TLS.
+  ///
+  /// Default is PJSIP_TLS_KEEP_ALIVE_INTERVAL.
+  @ffi.Long()
+  external int keep_alive_interval;
+
+  static ffi.Pointer<UnnamedStruct$71> $allocate(
+    ffi.Allocator $allocator, {
+    required int keep_alive_interval,
+  }) =>
+      $allocator<UnnamedStruct$71>()
+        ..ref.keep_alive_interval = keep_alive_interval;
+}
+
 /// Array of ICE components. Typically the first element denotes RTP and
 /// second element denotes RTCP.
-final class UnnamedStruct$70 extends ffi.Struct {
+final class UnnamedStruct$72 extends ffi.Struct {
   /// Local candidate type.
   @ffi.UnsignedInt()
   external int lcand_typeAsInt;
@@ -92952,17 +95370,17 @@ final class UnnamedUnion$10 extends ffi.Union {
 /// By convention, the first member of each struct in the union must be
 /// the pointer which is relevant to the event.
 final class UnnamedUnion$11 extends ffi.Union {
-  external UnnamedStruct$47 timer;
+  external UnnamedStruct$49 timer;
 
-  external UnnamedStruct$48 tsx_state;
+  external UnnamedStruct$50 tsx_state;
 
-  external UnnamedStruct$49 tx_msg;
+  external UnnamedStruct$51 tx_msg;
 
-  external UnnamedStruct$50 tx_error;
+  external UnnamedStruct$52 tx_error;
 
-  external UnnamedStruct$51 rx_msg;
+  external UnnamedStruct$53 rx_msg;
 
-  external UnnamedStruct$52 user;
+  external UnnamedStruct$54 user;
 }
 
 final class UnnamedUnion$12 extends ffi.Union {
@@ -92985,7 +95403,7 @@ final class UnnamedUnion$12 extends ffi.Union {
 
 /// Extended data
 final class UnnamedUnion$13 extends ffi.Union {
-  external UnnamedStruct$53 aka;
+  external UnnamedStruct$55 aka;
 }
 
 /// This union contains structures that are only relevant
@@ -93018,9 +95436,9 @@ final class UnnamedUnion$15 extends ffi.Union {
 
 /// The specific media stream info.
 final class UnnamedUnion$16 extends ffi.Union {
-  external UnnamedStruct$56 aud;
+  external UnnamedStruct$58 aud;
 
-  external UnnamedStruct$57 vid;
+  external UnnamedStruct$59 vid;
 }
 
 /// Stream info (union).
@@ -93263,6 +95681,8 @@ const int WNOHANG = 1;
 
 const int WNOWAIT = 32;
 
+const int WORD_BIT = 32;
+
 const int WSTOPPED = 8;
 
 const int WUNTRACED = 2;
@@ -93479,15 +95899,33 @@ const int _PC_VDISABLE = 9;
 
 const int _PC_XATTR_SIZE_BITS = 26;
 
+const int _POSIX2_BC_BASE_MAX = 99;
+
+const int _POSIX2_BC_DIM_MAX = 2048;
+
+const int _POSIX2_BC_SCALE_MAX = 99;
+
+const int _POSIX2_BC_STRING_MAX = 1000;
+
+const int _POSIX2_CHARCLASS_NAME_MAX = 14;
+
 const int _POSIX2_CHAR_TERM = 200112;
+
+const int _POSIX2_COLL_WEIGHTS_MAX = 2;
 
 const int _POSIX2_C_BIND = 200112;
 
 const int _POSIX2_C_DEV = 200112;
 
+const int _POSIX2_EQUIV_CLASS_MAX = 2;
+
+const int _POSIX2_EXPR_NEST_MAX = 32;
+
 const int _POSIX2_FORT_DEV = -1;
 
 const int _POSIX2_FORT_RUN = 200112;
+
+const int _POSIX2_LINE_MAX = 2048;
 
 const int _POSIX2_LOCALEDEF = 200112;
 
@@ -93503,6 +95941,8 @@ const int _POSIX2_PBS_MESSAGE = -1;
 
 const int _POSIX2_PBS_TRACK = -1;
 
+const int _POSIX2_RE_DUP_MAX = 255;
+
 const int _POSIX2_SW_DEV = 200112;
 
 const int _POSIX2_UPE = 200112;
@@ -93511,23 +95951,45 @@ const int _POSIX2_VERSION = 200112;
 
 const int _POSIX_ADVISORY_INFO = -1;
 
+const int _POSIX_AIO_LISTIO_MAX = 2;
+
+const int _POSIX_AIO_MAX = 1;
+
+const int _POSIX_ARG_MAX = 4096;
+
 const int _POSIX_ASYNCHRONOUS_IO = -1;
 
 const int _POSIX_BARRIERS = -1;
 
+const int _POSIX_CHILD_MAX = 25;
+
 const int _POSIX_CHOWN_RESTRICTED = 200112;
+
+const int _POSIX_CLOCKRES_MIN = 20000000;
 
 const int _POSIX_CLOCK_SELECTION = -1;
 
 const int _POSIX_CPUTIME = -1;
 
+const int _POSIX_DELAYTIMER_MAX = 32;
+
 const int _POSIX_FSYNC = 200112;
+
+const int _POSIX_HOST_NAME_MAX = 255;
 
 const int _POSIX_IPV6 = 200112;
 
 const int _POSIX_JOB_CONTROL = 200112;
 
+const int _POSIX_LINK_MAX = 8;
+
+const int _POSIX_LOGIN_NAME_MAX = 9;
+
 const int _POSIX_MAPPED_FILES = 200112;
+
+const int _POSIX_MAX_CANON = 255;
+
+const int _POSIX_MAX_INPUT = 255;
 
 const int _POSIX_MEMLOCK = -1;
 
@@ -93539,7 +96001,21 @@ const int _POSIX_MESSAGE_PASSING = -1;
 
 const int _POSIX_MONOTONIC_CLOCK = -1;
 
+const int _POSIX_MQ_OPEN_MAX = 8;
+
+const int _POSIX_MQ_PRIO_MAX = 32;
+
+const int _POSIX_NAME_MAX = 14;
+
+const int _POSIX_NGROUPS_MAX = 8;
+
 const int _POSIX_NO_TRUNC = 200112;
+
+const int _POSIX_OPEN_MAX = 20;
+
+const int _POSIX_PATH_MAX = 256;
+
+const int _POSIX_PIPE_BUF = 512;
 
 const int _POSIX_PRIORITIZED_IO = -1;
 
@@ -93553,19 +96029,39 @@ const int _POSIX_REALTIME_SIGNALS = -1;
 
 const int _POSIX_REGEXP = 200112;
 
+const int _POSIX_RE_DUP_MAX = 255;
+
+const int _POSIX_RTSIG_MAX = 8;
+
 const int _POSIX_SAVED_IDS = 200112;
 
 const int _POSIX_SEMAPHORES = -1;
 
+const int _POSIX_SEM_NSEMS_MAX = 256;
+
+const int _POSIX_SEM_VALUE_MAX = 32767;
+
 const int _POSIX_SHARED_MEMORY_OBJECTS = -1;
 
 const int _POSIX_SHELL = 200112;
+
+const int _POSIX_SIGQUEUE_MAX = 32;
 
 const int _POSIX_SPAWN = 200112;
 
 const int _POSIX_SPIN_LOCKS = -1;
 
 const int _POSIX_SPORADIC_SERVER = -1;
+
+const int _POSIX_SSIZE_MAX = 32767;
+
+const int _POSIX_SS_REPL_MAX = 4;
+
+const int _POSIX_STREAM_MAX = 8;
+
+const int _POSIX_SYMLINK_MAX = 255;
+
+const int _POSIX_SYMLOOP_MAX = 8;
 
 const int _POSIX_SYNCHRONIZED_IO = -1;
 
@@ -93576,6 +96072,8 @@ const int _POSIX_THREAD_ATTR_STACKADDR = 200112;
 const int _POSIX_THREAD_ATTR_STACKSIZE = 200112;
 
 const int _POSIX_THREAD_CPUTIME = -1;
+
+const int _POSIX_THREAD_DESTRUCTOR_ITERATIONS = 4;
 
 const int _POSIX_THREAD_KEYS_MAX = 128;
 
@@ -93591,19 +96089,35 @@ const int _POSIX_THREAD_SAFE_FUNCTIONS = 200112;
 
 const int _POSIX_THREAD_SPORADIC_SERVER = -1;
 
+const int _POSIX_THREAD_THREADS_MAX = 64;
+
 const int _POSIX_TIMEOUTS = -1;
 
 const int _POSIX_TIMERS = -1;
+
+const int _POSIX_TIMER_MAX = 32;
 
 const int _POSIX_TRACE = -1;
 
 const int _POSIX_TRACE_EVENT_FILTER = -1;
 
+const int _POSIX_TRACE_EVENT_NAME_MAX = 30;
+
 const int _POSIX_TRACE_INHERIT = -1;
 
 const int _POSIX_TRACE_LOG = -1;
 
+const int _POSIX_TRACE_NAME_MAX = 8;
+
+const int _POSIX_TRACE_SYS_MAX = 8;
+
+const int _POSIX_TRACE_USER_EVENT_MAX = 32;
+
+const int _POSIX_TTY_NAME_MAX = 9;
+
 const int _POSIX_TYPED_MEMORY_OBJECTS = -1;
+
+const int _POSIX_TZNAME_MAX = 6;
 
 const int _POSIX_V6_ILP32_OFF32 = -1;
 
@@ -94026,7 +96540,13 @@ const int _XOPEN_CRYPT = 1;
 
 const int _XOPEN_ENH_I18N = 1;
 
+const int _XOPEN_IOV_MAX = 16;
+
 const int _XOPEN_LEGACY = -1;
+
+const int _XOPEN_NAME_MAX = 255;
+
+const int _XOPEN_PATH_MAX = 1024;
 
 const int _XOPEN_REALTIME = -1;
 
@@ -94155,6 +96675,8 @@ const int __DARWIN_ALIGNBYTES32 = 3;
 const int __DARWIN_BIG_ENDIAN = 4321;
 
 const int __DARWIN_BYTE_ORDER = 1234;
+
+const int __DARWIN_CLK_TCK = 100;
 
 const int __DARWIN_C_ANSI = 4096;
 
@@ -96111,6 +98633,41 @@ final class ifa_msghdr extends ffi.Struct {
     ..ref.ifam_metric = ifam_metric;
 }
 
+final class ifaddrs extends ffi.Struct {
+  external ffi.Pointer<ifaddrs> ifa_next;
+
+  external ffi.Pointer<ffi.Char> ifa_name;
+
+  @ffi.UnsignedInt()
+  external int ifa_flags;
+
+  external ffi.Pointer<sockaddr> ifa_addr;
+
+  external ffi.Pointer<sockaddr> ifa_netmask;
+
+  external ffi.Pointer<sockaddr> ifa_dstaddr;
+
+  external ffi.Pointer<ffi.Void> ifa_data;
+
+  static ffi.Pointer<ifaddrs> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<ifaddrs> ifa_next,
+    required ffi.Pointer<ffi.Char> ifa_name,
+    required int ifa_flags,
+    required ffi.Pointer<sockaddr> ifa_addr,
+    required ffi.Pointer<sockaddr> ifa_netmask,
+    required ffi.Pointer<sockaddr> ifa_dstaddr,
+    required ffi.Pointer<ffi.Void> ifa_data,
+  }) => $allocator<ifaddrs>()
+    ..ref.ifa_next = ifa_next
+    ..ref.ifa_name = ifa_name
+    ..ref.ifa_flags = ifa_flags
+    ..ref.ifa_addr = ifa_addr
+    ..ref.ifa_netmask = ifa_netmask
+    ..ref.ifa_dstaddr = ifa_dstaddr
+    ..ref.ifa_data = ifa_data;
+}
+
 final class ifaliasreq extends ffi.Struct {
   @ffi.Array.multi([16])
   external ffi.Array<ffi.Char> ifra_name;
@@ -96249,6 +98806,28 @@ final class ifma_msghdr2 extends ffi.Struct {
     ..ref.ifmam_flags = ifmam_flags
     ..ref.ifmam_index = ifmam_index
     ..ref.ifmam_refcount = ifmam_refcount;
+}
+
+final class ifmaddrs extends ffi.Struct {
+  external ffi.Pointer<ifmaddrs> ifma_next;
+
+  external ffi.Pointer<sockaddr> ifma_name;
+
+  external ffi.Pointer<sockaddr> ifma_addr;
+
+  external ffi.Pointer<sockaddr> ifma_lladdr;
+
+  static ffi.Pointer<ifmaddrs> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<ifmaddrs> ifma_next,
+    required ffi.Pointer<sockaddr> ifma_name,
+    required ffi.Pointer<sockaddr> ifma_addr,
+    required ffi.Pointer<sockaddr> ifma_lladdr,
+  }) => $allocator<ifmaddrs>()
+    ..ref.ifma_next = ifma_next
+    ..ref.ifma_name = ifma_name
+    ..ref.ifma_addr = ifma_addr
+    ..ref.ifma_lladdr = ifma_lladdr;
 }
 
 @ffi.Packed(4)
@@ -96391,6 +98970,8 @@ final class iovec extends ffi.Struct {
     ..ref.iov_len = iov_len;
 }
 
+final class ip extends ffi.Opaque {}
+
 final class ip6_mtuinfo extends ffi.Struct {
   external sockaddr_in6 ip6m_addr;
 
@@ -96427,6 +99008,8 @@ final class ip_opts extends ffi.Struct {
   @ffi.Array.multi([40])
   external ffi.Array<ffi.Char> ip_opts$1;
 }
+
+final class ip_timestamp extends ffi.Opaque {}
 
 final class ipv6_mreq extends ffi.Struct {
   external in6_addr ipv6mr_multiaddr;
@@ -96544,6 +99127,10 @@ final class msghdr extends ffi.Struct {
     ..ref.msg_controllen = msg_controllen
     ..ref.msg_flags = msg_flags;
 }
+
+typedef n_long = __uint32_t;
+typedef n_short = __uint16_t;
+typedef n_time = __uint32_t;
 
 final class net_event_data extends ffi.Struct {
   @u_int32_t()
@@ -97909,6 +100496,25 @@ final class pj_dns_settings extends ffi.Struct {
   @ffi.UnsignedInt()
   external int bad_ns_ttl;
 
+  @pj_bool_t()
+  external int disable_response_src_check;
+
+  /// < Resolve with the system resolver while
+  /// no nameserver answers and none is
+  /// trusted.
+  /// See #PJ_DNS_RESOLVER_SYS_FALLBACK
+  @pj_bool_t()
+  external int sys_fallback;
+
+  external ffi.Pointer<pj_dns_sys_lookup> sys_lookup;
+
+  /// < Threads asking the system resolver at
+  /// most, for \a sys_fallback; 0 counts as
+  /// 1. See
+  /// #PJ_DNS_RESOLVER_SYS_FALLBACK_THREADS
+  @ffi.UnsignedInt()
+  external int sys_threads;
+
   static ffi.Pointer<pj_dns_settings> $allocate(
     ffi.Allocator $allocator, {
     required int options,
@@ -97917,13 +100523,21 @@ final class pj_dns_settings extends ffi.Struct {
     required int cache_max_ttl,
     required int good_ns_ttl,
     required int bad_ns_ttl,
+    required int disable_response_src_check,
+    required int sys_fallback,
+    required ffi.Pointer<pj_dns_sys_lookup> sys_lookup,
+    required int sys_threads,
   }) => $allocator<pj_dns_settings>()
     ..ref.options = options
     ..ref.qretr_delay = qretr_delay
     ..ref.qretr_count = qretr_count
     ..ref.cache_max_ttl = cache_max_ttl
     ..ref.good_ns_ttl = good_ns_ttl
-    ..ref.bad_ns_ttl = bad_ns_ttl;
+    ..ref.bad_ns_ttl = bad_ns_ttl
+    ..ref.disable_response_src_check = disable_response_src_check
+    ..ref.sys_fallback = sys_fallback
+    ..ref.sys_lookup = sys_lookup
+    ..ref.sys_threads = sys_threads;
 }
 
 final class pj_dns_srv_async_query extends ffi.Opaque {}
@@ -97986,6 +100600,21 @@ typedef pj_dns_srv_resolver_cb =
         ffi.Pointer<ffi.Void> user_data,
         pj_status_t status,
         ffi.Pointer<pj_dns_srv_record> rec,
+      )
+    >;
+
+/// Type of the function resolving a name with the system resolver for
+/// the \a sys_fallback setting, see #PJ_DNS_RESOLVER_SYS_FALLBACK. It has
+/// the signature of #pj_getaddrinfo(), which is used when none is set, and
+/// is called from a lookup thread of the resolver, or from its timer
+/// without threads. It must not call the functions of the resolver.
+typedef pj_dns_sys_lookup =
+    ffi.NativeFunction<
+      pj_status_t Function(
+        ffi.Int af,
+        ffi.Pointer<pj_str_t> name,
+        ffi.Pointer<ffi.UnsignedInt> count,
+        ffi.Pointer<pj_addrinfo> ai,
       )
     >;
 
@@ -98266,7 +100895,7 @@ typedef Dartpj_exit_callbackFunction = void Function();
 /// native fd_set structure.
 final class pj_fd_set_t extends ffi.Struct {
   /// < Opaque buffer for fd_set
-  @ffi.Array.multi([1028])
+  @ffi.Array.multi([68])
   external ffi.Array<pj_sock_t> data$1;
 }
 
@@ -99559,6 +102188,32 @@ final class pj_ice_sess_options extends ffi.Struct {
   @ffi.Int()
   external int controlled_agent_want_nom_timeout;
 
+  /// Specify how long an agent wants to wait (in milliseconds) for a valid
+  /// pair to be created from incoming connectivity checks, after it has
+  /// found that all connectivity checks in its checklist have been completed
+  /// but one or more components still lack a valid pair.
+  ///
+  /// This is useful when the agent's own connectivity checks cannot be sent
+  /// (e.g. the local routing or firewall rejects the remote candidate
+  /// address), while the remote agent may still be able to reach this agent
+  /// and trigger a valid pair via incoming checks. It applies to both
+  /// controlling and controlled agents.
+  ///
+  /// This timer starts after all of the agent's own checks have completed.
+  /// Note that, for an answerer, this may happen before the remote agent has
+  /// received the SDP answer and started sending its checks, especially when
+  /// the agent's own checks fail immediately (e.g. due to local
+  /// routing/firewall rejecting the remote candidate address). The timeout
+  /// should therefore also accommodate the time until the remote receives the
+  /// answer and its first incoming check arrives, similar to the
+  /// consideration for controlled_agent_want_nom_timeout.
+  ///
+  /// Default value for this option is PJ_ICE_WAIT_VALID_PAIR_TIMEOUT.
+  /// Specify -1 to disable this timer, in which case ICE will fail
+  /// immediately when all checks have completed without any valid pair.
+  @ffi.Int()
+  external int wait_valid_pair_timeout;
+
   /// Trickle ICE mode. Note that, when enabled, aggressive nomination will
   /// be automatically disabled.
   ///
@@ -99583,12 +102238,14 @@ final class pj_ice_sess_options extends ffi.Struct {
     required int aggressive,
     required int nominated_check_delay,
     required int controlled_agent_want_nom_timeout,
+    required int wait_valid_pair_timeout,
     required pj_ice_sess_trickle trickle,
     required int check_src_addr,
   }) => $allocator<pj_ice_sess_options>()
     ..ref.aggressive = aggressive
     ..ref.nominated_check_delay = nominated_check_delay
     ..ref.controlled_agent_want_nom_timeout = controlled_agent_want_nom_timeout
+    ..ref.wait_valid_pair_timeout = wait_valid_pair_timeout
     ..ref.trickle = trickle
     ..ref.check_src_addr = check_src_addr;
 }
@@ -101640,9 +104297,17 @@ final class pj_ssl_cert_info extends ffi.Struct {
   @ffi.UnsignedInt()
   external int version;
 
-  /// < Serial number, array of
-  /// octets, first index is
-  /// MSB
+  /// < Serial number, most
+  /// significant octet first,
+  /// right-aligned and padded
+  /// with leading zero octets.
+  /// A serial longer than 20
+  /// octets keeps its 20 most
+  /// significant octets. A
+  /// negative serial, which
+  /// RFC 5280 does not allow,
+  /// has a layout that depends
+  /// on the backend.
   @ffi.Array.multi([20])
   external ffi.Array<pj_uint8_t> serial_no;
 
@@ -101656,7 +104321,10 @@ final class pj_ssl_cert_info extends ffi.Struct {
   external UnnamedStruct$10 validity;
 
   /// < Subject alternative
-  /// name extension
+  /// name extension. Note that
+  /// the Apple backend on iOS
+  /// does not provide this, as
+  /// iOS has no API for it.
   external UnnamedStruct$11 subj_alt_name;
 
   /// < Raw certificate in PEM format, only
@@ -101711,6 +104379,51 @@ enum pj_ssl_cert_lookup_type {
     3 => PJ_SSL_CERT_LOOKUP_FRIENDLY_NAME,
     _ => throw ArgumentError(
       'Unknown value for pj_ssl_cert_lookup_type: $value',
+    ),
+  };
+}
+
+/// Flags to customize the matching rules of pj_ssl_cert_verify_name().
+enum pj_ssl_cert_name_match_flag {
+  /// Never match a wildcard in a DNS name of the certificate. Wildcards
+  /// are accepted by default (RFC 9525 section 1.3), this flag is for the
+  /// protocols that forbid them, e.g: SIP (RFC 5922 section 7.2).
+  PJ_SSL_CERT_NAME_NO_WILDCARD(1),
+
+  /// Also match "sip:" and "sips:" URI entries of the SubjectAltName
+  /// extension, as specified in RFC 5922 section 7.1. The entry must be
+  /// exactly the scheme followed by the name, e.g: "sip:example.com",
+  /// so an entry with a user part, port, or parameters never matches.
+  ///
+  /// Matching a URI entry needs the application service type of the
+  /// caller (RFC 9525 section 6.5), hence this flag rather than a default.
+  PJ_SSL_CERT_NAME_MATCH_SIP_URI(2),
+
+  /// Also match the subject Common Name, but only when the certificate
+  /// presents no SubjectAltName entry that the TLS backend reports, which
+  /// approximates the "no SubjectAltName extension" of RFC 5922 section
+  /// 7.1: an entry of a type that no backend extracts, e.g: an SRVName,
+  /// is not seen here and so does not suppress the Common Name. This is
+  /// off by default, as RFC 9525 removed the Common Name as a service
+  /// identifier, and any certificate of a public CA that has one repeats
+  /// a SubjectAltName value in it (CA/Browser Forum Baseline Requirements
+  /// section 7.1.4.3).
+  ///
+  /// It is still useful with the self-signed and private CA certificates
+  /// that are commonly issued without a SubjectAltName extension, and
+  /// RFC 8489 section 6.2.3 keeps allowing a Common Name identity for
+  /// STUN and TURN.
+  PJ_SSL_CERT_NAME_MATCH_CN(4);
+
+  final int value;
+  const pj_ssl_cert_name_match_flag(this.value);
+
+  static pj_ssl_cert_name_match_flag fromValue(int value) => switch (value) {
+    1 => PJ_SSL_CERT_NAME_NO_WILDCARD,
+    2 => PJ_SSL_CERT_NAME_MATCH_SIP_URI,
+    4 => PJ_SSL_CERT_NAME_MATCH_CN,
+    _ => throw ArgumentError(
+      'Unknown value for pj_ssl_cert_name_match_flag: $value',
     ),
   };
 }
@@ -102388,6 +105101,22 @@ final class pj_ssl_sock_info extends ffi.Struct {
   /// Native TLS/SSL instance of the backend. Currently only available for
   /// OpenSSL backend (this will contain the OpenSSL "SSL" instance).
   external ffi.Pointer<ffi.Void> native_ssl;
+
+  /// Describes whether the established connection resumed a previous TLS
+  /// session (abbreviated handshake) instead of performing a full handshake.
+  /// Only meaningful when \a established is PJ_TRUE. Currently only set by
+  /// the OpenSSL backend.
+  @pj_bool_t()
+  external int session_reused;
+
+  /// The DER-encoded OCSP response stapled by the peer during handshake
+  /// (client side only), when OCSP stapling is requested via
+  /// pj_ssl_sock_param.enable_ocsp_stapling. The buffer is owned by the
+  /// secure socket and remains valid until the socket is destroyed. If the
+  /// peer did not staple any response, \a ptr will be NULL and \a slen zero.
+  ///
+  /// Currently only available for the OpenSSL backend.
+  external pj_ssl_cert_buffer ocsp_resp;
 }
 
 /// Definition of secure socket creation parameters.
@@ -102631,6 +105360,41 @@ final class pj_ssl_sock_param extends ffi.Struct {
   /// Default: PJ_TRUE
   @pj_bool_t()
   external int enable_renegotiation;
+
+  /// Specify whether to enable OCSP stapling, a.k.a. the TLS Certificate
+  /// Status Request extension (extension type 0x0005, RFC 6066).
+  ///
+  /// When acting as client, enabling this will make the client include the
+  /// "status_request" extension in its ClientHello, asking the server to
+  /// staple an OCSP response for its certificate to the handshake. The
+  /// stapled response returned by the server, if any, can be retrieved
+  /// after the handshake completes via pj_ssl_sock_info.ocsp_resp.
+  ///
+  /// When acting as server, enabling this will make the server staple an
+  /// OCSP response to the handshake for clients that request it. The
+  /// DER-encoded response to be stapled must be supplied via the
+  /// certificate, see #pj_ssl_cert_set_ocsp_resp().
+  ///
+  /// Currently it is only implemented for the OpenSSL backend.
+  ///
+  /// Default: PJ_FALSE
+  @pj_bool_t()
+  external int enable_ocsp_stapling;
+
+  /// Specify if TLS session reuse (resumption) is enabled. When acting as
+  /// client, the backend will cache sessions per server name (see
+  /// \a server_name) and resume them on subsequent connections from
+  /// sockets with the same CA list, certificate and verification settings,
+  /// avoiding a full handshake. Client sessions are not cached when
+  /// \a on_verify_cb is set, so that it is called on every connection.
+  /// When acting as server, the backend will issue session tickets
+  /// (including TLS 1.3 tickets) so clients can resume.
+  ///
+  /// Currently only implemented by the OpenSSL backend.
+  ///
+  /// Default: PJ_FALSE
+  @pj_bool_t()
+  external int enable_session_reuse;
 }
 
 /// Enumeration of secure socket protocol types.
@@ -105998,6 +108762,37 @@ final class pj_turn_sock_tls_cfg extends ffi.Struct {
   /// Password to open private key.
   external pj_str_t password;
 
+  /// Specifies whether the TURN server certificate must be verified. When
+  /// enabled, the connection is closed with PJNATH_ETURNTLSCERTVERIF if
+  /// the certificate is not trusted (see #ca_list_file) or it does not
+  /// identify the TURN server name given to pj_turn_sock_alloc(). The
+  /// identity check follows RFC 9525, see #cert_name_match_flags. When
+  /// disabled, verification failure is only logged.
+  ///
+  /// Note that some TLS backends, e.g: mbedTLS when a CA is configured,
+  /// verify the certificate during the TLS handshake and abort it on
+  /// failure regardless of this setting, in which case the connection
+  /// fails with the backend error.
+  ///
+  /// Default: PJ_FALSE
+  @pj_bool_t()
+  external int verify_server;
+
+  /// Bitmask of #pj_ssl_cert_name_match_flag customizing how the TURN
+  /// server name is matched against the certificate.
+  ///
+  /// The default matches the DNS and IP address entries of the
+  /// SubjectAltName extension only, as specified in RFC 9525. Set
+  /// PJ_SSL_CERT_NAME_MATCH_CN to also accept a server certificate that
+  /// reports no SubjectAltName entry and identifies the server with
+  /// its subject Common Name, which RFC 8489 section 6.2.3 still allows
+  /// for TURN and which self-signed and private CA certificates commonly
+  /// do.
+  ///
+  /// Default: 0
+  @ffi.UnsignedInt()
+  external int cert_name_match_flags;
+
   /// The ssl socket parameter.
   /// These fields are used by TURN TLS:
   /// - proto
@@ -106312,7 +109107,8 @@ final class pj_websock_param extends ffi.Struct {
   /// to use defaults. Ignored for ws:// connections. Only SSL-specific
   /// fields (ciphers, certificates, verify mode, etc.) are used;
   /// infrastructure fields (ioqueue, timer_heap, cb, user_data) are
-  /// overridden internally by the WebSocket layer.
+  /// overridden internally by the WebSocket layer. When verify_peer is
+  /// set, the server certificate must also match the URL host.
   external ffi.Pointer<pj_ssl_sock_param> ssl_param;
 
   /// Specify the ping interval in seconds. Set to 0 to disable automatic
@@ -108210,7 +111006,10 @@ final class pjmedia_codec_op extends ffi.Struct {
   ///
   /// @param codec     The codec instance.
   /// @param input     The input frame.
-  /// @param out_size  The length of buffer in the output frame.
+  /// @param out_size  The length of buffer in the output frame, in bytes.
+  /// A PCM codec must not write past it, and returns an
+  /// error such as PJMEDIA_CODEC_EPCMTOOSHORT (or a
+  /// shorter frame) when the frame does not fit.
   /// @param output    The output frame.
   ///
   /// @return          PJ_SUCCESS on success;
@@ -108232,7 +111031,10 @@ final class pjmedia_codec_op extends ffi.Struct {
   /// calling this function directly.
   ///
   /// @param codec     The codec instance.
-  /// @param out_size  The length of buffer in the output frame.
+  /// @param out_size  The length of buffer in the output frame, in bytes.
+  /// A PCM codec must not write past it, and returns an
+  /// error such as PJMEDIA_CODEC_EPCMTOOSHORT (or a
+  /// shorter frame) when the frame does not fit.
   /// @param output    The output frame where generated signal
   /// will be placed.
   ///
@@ -108589,6 +111391,10 @@ final class pjmedia_conf_op_info extends ffi.Struct {
 
   /// The operation data.
   external pjmedia_conf_op_param op_param;
+
+  /// The application data specified in pjmedia_conf_param::user_data
+  /// when the conference bridge was created.
+  external ffi.Pointer<ffi.Void> user_data;
 }
 
 /// Conference operation parameter.
@@ -108602,6 +111408,10 @@ final class pjmedia_conf_op_param extends ffi.Union {
   external UnnamedStruct$27 disconnect_ports;
 
   external UnnamedStruct$28 adjust_conn_level;
+
+  external UnnamedStruct$29 detach_port;
+
+  external UnnamedStruct$30 replace_port;
 }
 
 /// Conference operation type enumeration.
@@ -108622,7 +111432,16 @@ enum pjmedia_conf_op_type {
   PJMEDIA_CONF_OP_DISCONNECT_PORTS(4),
 
   /// The adjust connection level operation.
-  PJMEDIA_CONF_OP_ADJUST_CONN_LEVEL(5);
+  PJMEDIA_CONF_OP_ADJUST_CONN_LEVEL(5),
+
+  /// The detach port operation: detach the media port from a slot without
+  /// freeing the slot or its connections/settings (see
+  /// #pjmedia_conf_detach_port()).
+  PJMEDIA_CONF_OP_DETACH_PORT(6),
+
+  /// The replace port operation: re-attach a new media port to a
+  /// previously-detached slot (see #pjmedia_conf_replace_port()).
+  PJMEDIA_CONF_OP_REPLACE_PORT(7);
 
   final int value;
   const pjmedia_conf_op_type(this.value);
@@ -108634,6 +111453,8 @@ enum pjmedia_conf_op_type {
     3 => PJMEDIA_CONF_OP_CONNECT_PORTS,
     4 => PJMEDIA_CONF_OP_DISCONNECT_PORTS,
     5 => PJMEDIA_CONF_OP_ADJUST_CONN_LEVEL,
+    6 => PJMEDIA_CONF_OP_DETACH_PORT,
+    7 => PJMEDIA_CONF_OP_REPLACE_PORT,
     _ => throw ArgumentError('Unknown value for pjmedia_conf_op_type: $value'),
   };
 }
@@ -108716,8 +111537,9 @@ final class pjmedia_conf_param extends ffi.Struct {
   /// The number of worker threads should be less than or equal to the number
   /// of the processor cores. However, the optimal number of worker threads
   /// is application and hardware dependent.
-  /// The default value is zero - sequential conference bridge.
-  /// This value is compatible with previous behavior.
+  /// The default value is PJMEDIA_CONF_THREADS-1, i.e. zero (sequential
+  /// conference bridge) on iOS, Android, and when threads are disabled,
+  /// and 3 otherwise.
   /// At compile time application developer can change the default value by
   /// setting #PJMEDIA_CONF_THREADS macro in the config_site.h.
   /// PJMEDIA_CONF_THREADS is total number of conference bridge threads
@@ -108734,6 +111556,43 @@ final class pjmedia_conf_param extends ffi.Struct {
   @ffi.UnsignedInt()
   external int worker_threads;
 
+  /// The priority of the conference bridge worker threads. The valid value
+  /// range is platform dependent, see #pj_thread_get_prio_min() and
+  /// #pj_thread_get_prio_max().
+  ///
+  /// The thread calling get_frame() of the bridge is usually a high priority
+  /// thread, e.g: the sound device thread or the media clock thread, and it
+  /// has to wait for all worker threads to finish mixing before it can
+  /// return the frame. So leaving the worker threads at the default priority
+  /// may let other threads preempt them and delay the audio frame.
+  /// #PJMEDIA_CONF_THREAD_PRIO_MAX will run the worker threads at the
+  /// highest priority, like the media clock thread.
+  ///
+  /// Note that the worker threads may starve the rest of the application
+  /// when they are not fewer than the processor cores, in that case
+  /// consider a lower priority. Also note that on some platforms, e.g:
+  /// Linux, raising thread priority requires a specific privilege, without
+  /// it the setting will have no effect.
+  ///
+  /// Zero means the worker threads will use the priority assigned by the OS.
+  /// The default value is #PJMEDIA_CONF_THREAD_PRIO_MAX.
+  /// This value is ignored by all conference backends except for the
+  /// multithreaded conference bridge backend
+  /// (PJMEDIA_CONF_PARALLEL_BRIDGE_BACKEND).
+  ///
+  /// The worker thread priority can be configured at the pjsua level using
+  /// the pjsua_media_config::conf_thread_prio parameter, or at the pjsua2
+  /// level using the pjsua2::MediaConfig::confThreadPrio parameter.
+  @ffi.Int()
+  external int worker_thread_prio;
+
+  /// Application data, which will be passed back in
+  /// pjmedia_conf_op_info::user_data of the callback set with
+  /// #pjmedia_conf_set_op_cb().
+  ///
+  /// The default value is NULL.
+  external ffi.Pointer<ffi.Void> user_data;
+
   static ffi.Pointer<pjmedia_conf_param> $allocate(
     ffi.Allocator $allocator, {
     required int max_slots,
@@ -108743,6 +111602,8 @@ final class pjmedia_conf_param extends ffi.Struct {
     required int bits_per_sample,
     required int options,
     required int worker_threads,
+    required int worker_thread_prio,
+    required ffi.Pointer<ffi.Void> user_data,
   }) => $allocator<pjmedia_conf_param>()
     ..ref.max_slots = max_slots
     ..ref.sampling_rate = sampling_rate
@@ -108750,7 +111611,9 @@ final class pjmedia_conf_param extends ffi.Struct {
     ..ref.samples_per_frame = samples_per_frame
     ..ref.bits_per_sample = bits_per_sample
     ..ref.options = options
-    ..ref.worker_threads = worker_threads;
+    ..ref.worker_threads = worker_threads
+    ..ref.worker_thread_prio = worker_thread_prio
+    ..ref.user_data = user_data;
 }
 
 /// Conference port info.
@@ -110276,7 +113139,7 @@ final class pjmedia_ice_transport_info extends ffi.Struct {
   external int comp_cnt;
 
   @ffi.Array.multi([2])
-  external ffi.Array<UnnamedStruct$70> comp;
+  external ffi.Array<UnnamedStruct$72> comp;
 }
 
 /// Enumeration of jitter buffer discard algorithm. The jitter buffer
@@ -110914,6 +113777,44 @@ final class pjmedia_rtcp_rr extends ffi.Opaque {}
 
 /// This structure declares RTCP RR (Receiver Report) packet.
 final class pjmedia_rtcp_rr_pkt extends ffi.Opaque {}
+
+/// Parameters for pjmedia_rtcp_rx_rtp3().
+final class pjmedia_rtcp_rx_rtp_param extends ffi.Struct {
+  /// < RTP sequence, in host byte order.
+  @ffi.UnsignedInt()
+  external int seq;
+
+  /// < RTP timestamp, in host byte order.
+  @ffi.UnsignedInt()
+  external int ts;
+
+  /// < Size of the payload.
+  @ffi.UnsignedInt()
+  external int payload;
+
+  /// < The packet is discarded.
+  @pj_bool_t()
+  external int discarded;
+
+  /// The packet fails RTCP's sequence check, but the caller used it, so
+  /// it is not counted in stat.rx.discard.
+  @pj_bool_t()
+  external int bad_used;
+
+  static ffi.Pointer<pjmedia_rtcp_rx_rtp_param> $allocate(
+    ffi.Allocator $allocator, {
+    required int seq,
+    required int ts,
+    required int payload,
+    required int discarded,
+    required int bad_used,
+  }) => $allocator<pjmedia_rtcp_rx_rtp_param>()
+    ..ref.seq = seq
+    ..ref.ts = ts
+    ..ref.payload = payload
+    ..ref.discarded = discarded
+    ..ref.bad_used = bad_used;
+}
 
 /// RTCP SDES structure.
 final class pjmedia_rtcp_sdes extends ffi.Struct {
@@ -111665,7 +114566,7 @@ final class pjmedia_sdp_fmtp extends ffi.Struct {
 /// starts with "m=" line and contains the media attributes and optional
 /// connection line.
 final class pjmedia_sdp_media extends ffi.Struct {
-  external UnnamedStruct$29 desc;
+  external UnnamedStruct$31 desc;
 
   /// < Optional connection info.
   external ffi.Pointer<pjmedia_sdp_conn> conn;
@@ -111813,7 +114714,7 @@ final class pjmedia_sdp_rtpmap extends ffi.Struct {
 /// contains complete information about a session, and normally is exchanged
 /// with remote media peer using signaling protocol such as SIP.
 final class pjmedia_sdp_session extends ffi.Struct {
-  external UnnamedStruct$30 origin;
+  external UnnamedStruct$32 origin;
 
   /// < Subject line (s=)
   external pj_str_t name;
@@ -111828,7 +114729,7 @@ final class pjmedia_sdp_session extends ffi.Struct {
   @ffi.Array.multi([4])
   external ffi.Array<ffi.Pointer<pjmedia_sdp_bandw>> bandw;
 
-  external UnnamedStruct$31 time$1;
+  external UnnamedStruct$33 time$1;
 
   /// < Number of attributes.
   @ffi.UnsignedInt()
@@ -112381,6 +115282,9 @@ final class pjmedia_srtp_setting extends ffi.Struct {
   /// RTP sequence rollover counter initialization value for incoming
   /// direction. This is useful to maintain ROC after media transport
   /// recreation such as in IP change scenario.
+  /// Note that once a packet has been authenticated, the transport
+  /// updates this to the ROC of that packet, so callers of
+  /// #pjmedia_transport_srtp_get_setting() may see it changed.
   external pjmedia_srtp_roc rx_roc;
 
   /// The previous value of RTP sequence rollover counter. This is
@@ -112388,7 +115292,9 @@ final class pjmedia_srtp_setting extends ffi.Struct {
   /// ROC but for some reason, they don't. Thus, when we encounter
   /// SRTP packet unprotect failure during probation, we will retry to
   /// unprotect with this ROC value as well.
-  /// Set prev_rx_roc.ssrc to 0 to disable this feature.
+  /// Set prev_rx_roc.ssrc to 0 to disable this feature. The transport
+  /// clears prev_rx_roc.ssrc once a packet of rx_roc.ssrc has been
+  /// authenticated, closing the retry window.
   external pjmedia_srtp_roc prev_rx_roc;
 
   /// RTP sequence rollover counter initialization value for outgoing
@@ -112861,6 +115767,22 @@ final class pjmedia_tone_desc extends ffi.Struct {
     ..ref.flags = flags;
 }
 
+/// Reported back to the application when the detector fires.
+final class pjmedia_tone_detect_event extends ffi.Struct {
+  /// < Frequencies watched (Hz).
+  @ffi.Array.multi([4])
+  external ffi.Array<ffi.UnsignedInt> freqs;
+
+  /// < Number of entries used.
+  @ffi.UnsignedInt()
+  external int n_freqs;
+
+  /// < Time from port creation
+  /// to detection (ms).
+  @ffi.UnsignedInt()
+  external int duration_ms;
+}
+
 /// This structure describes individual MF digits to be played
 /// with #pjmedia_tonegen_play_digits().
 final class pjmedia_tone_digit extends ffi.Struct {
@@ -112905,7 +115827,7 @@ final class pjmedia_tone_digit_map extends ffi.Struct {
 
   /// < Array of digits in the digit map.
   @ffi.Array.multi([16])
-  external ffi.Array<UnnamedStruct$32> digits;
+  external ffi.Array<UnnamedStruct$34> digits;
 }
 
 /// This structure describes the data passed when calling #rtp_cb2().
@@ -113064,6 +115986,14 @@ final class pjmedia_transport extends ffi.Struct {
 
 /// This structure describes the data passed when calling
 /// #pjmedia_transport_attach2().
+///
+/// The caller MUST zero-initialize this structure (e.g. with pj_bzero())
+/// before setting the members it needs. Optional members that are left zero
+/// take their documented default ("not set"), and new optional members added
+/// over time are always defined so that an all-zero value preserves the prior
+/// behavior. In particular \a grp_lock is dereferenced by the transport only
+/// when non-NULL, so zeroing keeps a caller written against an older revision
+/// of this structure safe after a rebuild.
 final class pjmedia_transport_attach_param extends ffi.Struct {
   /// The media stream.
   external ffi.Pointer<ffi.Void> stream;
@@ -113122,6 +116052,26 @@ final class pjmedia_transport_attach_param extends ffi.Struct {
     >
   >
   rtp_cb2;
+
+  /// Optional group lock of the entity owning the callbacks (e.g. the
+  /// media stream). If set, the transport holds a reference on this group
+  /// lock for the whole duration of each rtp_cb/rtp_cb2/rtcp_cb invocation,
+  /// so the callback owner cannot be destroyed by another thread while an
+  /// in-flight receive callback is still running on it. NULL (the default)
+  /// keeps the previous behavior.
+  ///
+  /// The transport only references this lock transiently, while dispatching
+  /// a callback; it does not hold a reference between attach and detach.
+  /// The caller therefore must keep its own reference on the lock alive
+  /// until #pjmedia_transport_detach() returns, otherwise a receive that
+  /// arrives after the last reference is dropped would reference a freed
+  /// lock.
+  ///
+  /// Honoring this requires the transport to implement the attach2() op;
+  /// the legacy attach() op cannot carry it. #pjmedia_transport_attach2()
+  /// therefore rejects a non-NULL grp_lock with #PJ_ENOTSUP when the
+  /// transport only provides attach().
+  external ffi.Pointer<pj_grp_lock_t> grp_lock;
 }
 
 /// Options that can be specified when creating ICE transport.
@@ -114359,7 +117309,8 @@ final class pjmedia_vid_conf extends ffi.Opaque {}
 /// Enumeration of video conference layout mode.
 enum pjmedia_vid_conf_layout {
   /// In mixing video from multiple sources, each source will occupy about
-  /// the same size in the mixing result frame at all time.
+  /// the same size in the mixing result frame at all time. Currently at
+  /// most the first four sources connected to a sink are rendered.
   PJMEDIA_VID_CONF_LAYOUT_DEFAULT(0),
 
   /// Warning: this is not implemented yet.
@@ -114433,15 +117384,15 @@ final class pjmedia_vid_conf_op_info extends ffi.Struct {
 
 /// Video conference operation parameter.
 final class pjmedia_vid_conf_op_param extends ffi.Union {
-  external UnnamedStruct$33 add_port;
+  external UnnamedStruct$35 add_port;
 
-  external UnnamedStruct$34 remove_port;
+  external UnnamedStruct$36 remove_port;
 
-  external UnnamedStruct$35 connect_ports;
+  external UnnamedStruct$37 connect_ports;
 
-  external UnnamedStruct$36 disconnect_ports;
+  external UnnamedStruct$38 disconnect_ports;
 
-  external UnnamedStruct$37 update_port;
+  external UnnamedStruct$39 update_port;
 }
 
 /// Video conference operation type enumeration.
@@ -115566,6 +118517,15 @@ final class pjmedia_vid_stream_info extends ffi.Struct {
   external pjmedia_vid_stream_rc_config rc_cfg;
 
   external pjmedia_vid_stream_sk_config sk_cfg;
+
+  /// Maximum outgoing bitrate negotiated with the remote in SDP, taken
+  /// from the media-level "b=TIAS" (RFC 3890) or, as a fallback, "b=AS"
+  /// (RFC 4566) line, in bps. Zero if the remote did not signal a limit.
+  /// The stream will not transmit above this value even if the codec
+  /// bitrate is later raised via #pjmedia_vid_stream_modify_codec_param();
+  /// to legitimately use more, renegotiate with a higher "b=" line.
+  @ffi.UnsignedInt()
+  external int rem_max_bps;
 }
 
 /// Structure of configuration settings for video stream sending rate control.
@@ -115877,11 +118837,11 @@ enum pjmedia_wave_fmt_tag {
 }
 
 final class pjmedia_wave_hdr extends ffi.Struct {
-  external UnnamedStruct$38 riff_hdr;
+  external UnnamedStruct$40 riff_hdr;
 
-  external UnnamedStruct$39 fmt_hdr;
+  external UnnamedStruct$41 fmt_hdr;
 
-  external UnnamedStruct$40 data_hdr;
+  external UnnamedStruct$42 data_hdr;
 }
 
 /// This structure describes generic RIFF subchunk header.
@@ -116776,10 +119736,10 @@ final class pjsip_auth_clt_sess extends ffi.Struct {
   /// < Cached authorization info.
   external pjsip_cached_auth cached_auth;
 
-  /// < Prevent concurrent usage when
-  /// using a shared parent. Is only
-  /// used in parent. Set up by
-  /// pjsip_auth_clt_set_parent
+  /// < Serializes operations on this
+  /// session, which matters when it
+  /// is shared as a parent. Set up
+  /// by pjsip_auth_clt_init()
   external ffi.Pointer<pj_lock_t> lock;
 
   /// < Allow a common parent
@@ -117059,15 +120019,15 @@ typedef pjsip_call_info_hdr = pjsip_generic_string_hdr;
 /// Application may use #pjsip_cfg() function to modify the settings
 /// before creating the stack.
 final class pjsip_cfg_t extends ffi.Struct {
-  external UnnamedStruct$65 endpt;
+  external UnnamedStruct$67 endpt;
 
-  external UnnamedStruct$66 tsx;
+  external UnnamedStruct$68 tsx;
 
-  external UnnamedStruct$67 regc;
+  external UnnamedStruct$69 regc;
 
-  external UnnamedStruct$68 tcp;
+  external UnnamedStruct$70 tcp;
 
-  external UnnamedStruct$69 tls;
+  external UnnamedStruct$71 tls;
 }
 
 /// Call-ID header.
@@ -117453,6 +120413,10 @@ final class pjsip_dialog extends ffi.Struct {
   @ffi.Int()
   external int tsx_count;
 
+  /// < Dialog is being destroyed?
+  @pj_bool_t()
+  external int destroying;
+
   /// Transport selector.
   external pjsip_tpselector tp_sel;
 
@@ -117624,7 +120588,7 @@ final class pjsip_dlg_event_status extends ffi.Struct {
 
   /// < Array of info.
   @ffi.Array.multi([1])
-  external ffi.Array<UnnamedStruct$54> info;
+  external ffi.Array<UnnamedStruct$56> info;
 }
 
 typedef pjsip_dlg_info_dialog = pj_xml_node;
@@ -119518,6 +122482,119 @@ final class pjsip_inv_callback extends ffi.Struct {
   >
   on_redirected;
 
+  /// This callback is called when an in-dialog UAC transaction within the
+  /// invite session is about to cause the session to be terminated due to
+  /// an RFC 3261 #12.2.1.2 failure -- a 408 Request Timeout, transaction
+  /// timeout, or 481 Call/Transaction Does Not Exist response. The
+  /// library would otherwise send BYE (or end the session) automatically.
+  ///
+  /// Implementing this callback allows the application to override that
+  /// behavior selectively, e.g. to keep the session alive when an INFO
+  /// or MESSAGE request fails (RFC 5057 #5.2 noted that the RFC 3261
+  /// rule should have been scoped to the invite usage), or for non-RFC
+  /// profiles such as ETSI EN 16072 (eCall) which require that only the
+  /// operator may tear down the call.
+  ///
+  /// Returning PJ_TRUE suppresses the BYE/end-session step and prevents
+  /// inv->cause from being set to the failed status. The library still
+  /// performs cleanup that is necessary to keep the session usable for
+  /// later requests -- in particular, a pending SDP offer carried by a
+  /// failed re-INVITE or UPDATE is cancelled and inv->invite_tsx is
+  /// cleared. Anything else (timers the application armed, application
+  /// state) remains the responsibility of the application.
+  ///
+  /// Interaction with pjsip_cfg()->endpt.keep_inv_after_tsx_timeout:
+  /// when that global flag is set, the 408/timeout branch is short-
+  /// circuited before the callback is reached, so the callback is not
+  /// invoked for 408 -- the session is already kept by the global flag.
+  /// The callback is still invoked for 481, since the global flag does
+  /// not cover it. Applications that want this callback to be the sole
+  /// authority for both 408 and 481 should leave the global flag at its
+  /// default (PJ_FALSE).
+  ///
+  /// Threading: this callback is invoked synchronously while the dialog
+  /// group lock is held. The application MUST NOT call any pjsua_* or
+  /// pjsip_dlg_* / pjsip_inv_* API that would acquire a higher-order
+  /// lock (PJSUA_LOCK > dialog grp_lock > tsx grp_lock) from inside the
+  /// callback -- doing so risks AB-BA deadlock. Defer any such work to
+  /// a timer or worker thread.
+  ///
+  /// This callback is optional.
+  ///
+  /// @param inv       The invite session.
+  /// @param tsx       The failed UAC transaction.
+  /// @param e         The event that caused the failure.
+  ///
+  /// @return          PJ_TRUE if the application has handled the failure
+  /// and the session should NOT be terminated.
+  /// PJ_FALSE (default) to keep current behavior.
+  external ffi.Pointer<
+    ffi.NativeFunction<
+      pj_bool_t Function(
+        ffi.Pointer<pjsip_inv_session> inv,
+        ffi.Pointer<pjsip_transaction> tsx,
+        ffi.Pointer<pjsip_event> e,
+      )
+    >
+  >
+  on_uac_tsx_terminate_session;
+
+  /// This callback is called to verify SIPREC rs-metadata in mid-dialog
+  /// requests (re-INVITE or UPDATE) before accepting the request.
+  ///
+  /// The callback should extract the metadata from the request and
+  /// verify it according to the application's policy. If verification
+  /// fails, the callback may create an error response in
+  /// param->p_tdata.
+  ///
+  /// This callback is optional. If not implemented, metadata will be
+  /// accepted without verification.
+  ///
+  /// @param inv           The invite session.
+  /// @param param         The callback parameters.
+  ///
+  /// @return              PJ_SUCCESS to accept the request, or error
+  /// code to reject it.
+  external ffi.Pointer<
+    ffi.NativeFunction<
+      pj_status_t Function(
+        ffi.Pointer<pjsip_inv_session> inv,
+        ffi.Pointer<pjsip_inv_on_verify_siprec_cb_param> param$1,
+      )
+    >
+  >
+  on_verify_siprec_update;
+
+  /// This callback is called when SIPREC rs-metadata is updated via
+  /// mid-dialog re-INVITE or UPDATE request. This allows applications
+  /// to track metadata changes during the lifetime of a recording
+  /// session, as required by RFC 7866.
+  ///
+  /// The callback is only invoked once the request carrying the update
+  /// is accepted: right before responding to a metadata-only
+  /// UPDATE/re-INVITE, or after its SDP offer/answer completed
+  /// successfully. The application is never notified about metadata of
+  /// a request that gets rejected.
+  ///
+  /// The metadata is a temporary copy owned by the invite session and
+  /// is only valid during the callback. The application MUST copy the
+  /// data to its own storage if it needs to persist beyond the callback
+  /// duration.
+  ///
+  /// This callback is optional.
+  ///
+  /// @param inv           The invite session.
+  /// @param param         The callback parameters.
+  external ffi.Pointer<
+    ffi.NativeFunction<
+      ffi.Void Function(
+        ffi.Pointer<pjsip_inv_session> inv,
+        ffi.Pointer<pjsip_inv_on_siprec_metadata_cb_param> param$1,
+      )
+    >
+  >
+  on_siprec_metadata_update;
+
   static ffi.Pointer<pjsip_inv_callback> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<
@@ -119613,6 +122690,34 @@ final class pjsip_inv_callback extends ffi.Struct {
       >
     >
     on_redirected,
+    required ffi.Pointer<
+      ffi.NativeFunction<
+        pj_bool_t Function(
+          ffi.Pointer<pjsip_inv_session> inv,
+          ffi.Pointer<pjsip_transaction> tsx,
+          ffi.Pointer<pjsip_event> e,
+        )
+      >
+    >
+    on_uac_tsx_terminate_session,
+    required ffi.Pointer<
+      ffi.NativeFunction<
+        pj_status_t Function(
+          ffi.Pointer<pjsip_inv_session> inv,
+          ffi.Pointer<pjsip_inv_on_verify_siprec_cb_param> param$1,
+        )
+      >
+    >
+    on_verify_siprec_update,
+    required ffi.Pointer<
+      ffi.NativeFunction<
+        ffi.Void Function(
+          ffi.Pointer<pjsip_inv_session> inv,
+          ffi.Pointer<pjsip_inv_on_siprec_metadata_cb_param> param$1,
+        )
+      >
+    >
+    on_siprec_metadata_update,
   }) => $allocator<pjsip_inv_callback>()
     ..ref.on_state_changed = on_state_changed
     ..ref.on_new_session = on_new_session
@@ -119623,7 +122728,10 @@ final class pjsip_inv_callback extends ffi.Struct {
     ..ref.on_create_offer = on_create_offer
     ..ref.on_media_update = on_media_update
     ..ref.on_send_ack = on_send_ack
-    ..ref.on_redirected = on_redirected;
+    ..ref.on_redirected = on_redirected
+    ..ref.on_uac_tsx_terminate_session = on_uac_tsx_terminate_session
+    ..ref.on_verify_siprec_update = on_verify_siprec_update
+    ..ref.on_siprec_metadata_update = on_siprec_metadata_update;
 }
 
 /// Structure to hold parameters when calling the callback
@@ -119642,6 +122750,85 @@ final class pjsip_inv_on_rx_offer_cb_param extends ffi.Struct {
   }) => $allocator<pjsip_inv_on_rx_offer_cb_param>()
     ..ref.offer = offer
     ..ref.rdata$1 = rdata$1;
+}
+
+/// Structure to hold parameters when calling the callback
+/// on_siprec_metadata_update().
+final class pjsip_inv_on_siprec_metadata_cb_param extends ffi.Struct {
+  /// < Previous metadata (may be NULL
+  /// or empty). For the core layer,
+  /// this is always empty since
+  /// metadata state is maintained at
+  /// the application layer.
+  external ffi.Pointer<pj_str_t> old_metadata;
+
+  /// < New metadata from the update.
+  /// Valid only during the callback
+  /// - copy if persistence is
+  /// needed.
+  external ffi.Pointer<pj_str_t> new_metadata;
+
+  /// < The received request containing
+  /// the update, or NULL when the
+  /// request is not available. The
+  /// request is currently provided
+  /// only for metadata-only
+  /// UPDATE/re-INVITE, which the
+  /// core answers directly. When the
+  /// request carries both an SDP
+  /// offer and rs-metadata, the
+  /// notification is issued after
+  /// the SDP offer/answer completes
+  /// (e.g. after an on_rx_reinvite()
+  /// takeover answered via
+  /// pjsip_inv_answer()) and the
+  /// request is not available.
+  /// Applications that need the
+  /// request context of a combined
+  /// SDP and metadata update should
+  /// capture it in the callbacks
+  /// that receive the rdata:
+  /// on_verify_siprec_update(),
+  /// on_rx_reinvite(), or
+  /// on_rx_offer2().
+  external ffi.Pointer<pjsip_rx_data> rdata$1;
+
+  static ffi.Pointer<pjsip_inv_on_siprec_metadata_cb_param> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<pj_str_t> old_metadata,
+    required ffi.Pointer<pj_str_t> new_metadata,
+    required ffi.Pointer<pjsip_rx_data> rdata$1,
+  }) => $allocator<pjsip_inv_on_siprec_metadata_cb_param>()
+    ..ref.old_metadata = old_metadata
+    ..ref.new_metadata = new_metadata
+    ..ref.rdata$1 = rdata$1;
+}
+
+/// Structure to hold parameters when calling the callback
+/// on_verify_siprec_update().
+final class pjsip_inv_on_verify_siprec_cb_param extends ffi.Struct {
+  /// < The received request (re-INVITE or
+  /// UPDATE) carrying the metadata.
+  external ffi.Pointer<pjsip_rx_data> rdata$1;
+
+  /// < Output parameter to be filled with
+  /// the extracted metadata.
+  external ffi.Pointer<pj_str_t> metadata;
+
+  /// < Optional output parameter to be
+  /// filled with error response if
+  /// verification fails.
+  external ffi.Pointer<ffi.Pointer<pjsip_tx_data>> p_tdata;
+
+  static ffi.Pointer<pjsip_inv_on_verify_siprec_cb_param> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<pjsip_rx_data> rdata$1,
+    required ffi.Pointer<pj_str_t> metadata,
+    required ffi.Pointer<ffi.Pointer<pjsip_tx_data>> p_tdata,
+  }) => $allocator<pjsip_inv_on_verify_siprec_cb_param>()
+    ..ref.rdata$1 = rdata$1
+    ..ref.metadata = metadata
+    ..ref.p_tdata = p_tdata;
 }
 
 /// This enumeration shows various options that can be applied to a session.
@@ -119688,7 +122875,11 @@ enum pjsip_inv_option {
   PJSIP_INV_REQUIRE_SIPREC(1024),
 
   /// Indicate support for siprec
-  PJSIP_INV_SUPPORT_SIPREC(2048);
+  PJSIP_INV_SUPPORT_SIPREC(2048),
+
+  /// Keep local and remote SDP content application-managed for this
+  /// invite session. This is a local creation-time mode.
+  PJSIP_INV_SDP_PASSTHROUGH(4096);
 
   final int value;
   const pjsip_inv_option(this.value);
@@ -119706,6 +122897,7 @@ enum pjsip_inv_option {
     512 => PJSIP_INV_REQUIRE_TRICKLE_ICE,
     1024 => PJSIP_INV_REQUIRE_SIPREC,
     2048 => PJSIP_INV_SUPPORT_SIPREC,
+    4096 => PJSIP_INV_SDP_PASSTHROUGH,
     _ => throw ArgumentError('Unknown value for pjsip_inv_option: $value'),
   };
 }
@@ -119853,6 +123045,17 @@ final class pjsip_inv_session extends ffi.Struct {
   /// updated?
   @pj_bool_t()
   external int updated_sdp_answer;
+
+  /// < SIPREC metadata update
+  /// pending notification,
+  /// internal.
+  external pj_str_t siprec_metadata;
+
+  /// < Pending outgoing
+  /// UPDATE tsx carrying
+  /// an unanswered
+  /// offer, if any.
+  external ffi.Pointer<pjsip_transaction> update_tsx;
 }
 
 /// This enumeration describes invite session state.
@@ -120617,7 +123820,7 @@ final class pjsip_pres_status extends ffi.Struct {
 
   /// < Array of info.
   @ffi.Array.multi([8])
-  external ffi.Array<UnnamedStruct$55> info;
+  external ffi.Array<UnnamedStruct$57> info;
 }
 
 /// Priority header.
@@ -120827,6 +124030,12 @@ final class pjsip_regc_cbparam extends ffi.Struct {
   /// < Expire header, if any, set to zero?
   @pj_bool_t()
   external int is_unreg;
+
+  /// CSeq of the request this result is for, or of the last request
+  /// sent if a refresh could not be sent. See
+  /// #pjsip_regc_destroy_if_latest() and #pjsip_regc_is_latest().
+  @pj_int32_t()
+  external int cseq;
 }
 
 /// Client registration information.
@@ -120837,7 +124046,7 @@ final class pjsip_regc_info extends ffi.Struct {
   /// < Client URI (From header).
   external pj_str_t client_uri;
 
-  /// < Have pending transaction?
+  /// < Have pending or reserved request?
   @pj_bool_t()
   external int is_busy;
 
@@ -121097,13 +124306,13 @@ typedef Dartpjsip_rx_callbackFunction = void Function(
 /// called, this buffer will be deleted/recycled. So care must be taken when
 /// allocating storage from the pool of this buffer.
 final class pjsip_rx_data extends ffi.Struct {
-  external UnnamedStruct$43 tp_info;
+  external UnnamedStruct$45 tp_info;
 
-  external UnnamedStruct$44 pkt_info;
+  external UnnamedStruct$46 pkt_info;
 
-  external UnnamedStruct$45 msg_info;
+  external UnnamedStruct$47 msg_info;
 
-  external UnnamedStruct$46 endpt_info;
+  external UnnamedStruct$48 endpt_info;
 }
 
 /// A customized ioqueue async operation key which is used by transport
@@ -121323,6 +124532,31 @@ final class pjsip_sip_uri extends ffi.Struct {
 
   /// < Optional header parameter.
   external pjsip_param header_param;
+}
+
+/// SIPREC request verification setting.
+final class pjsip_siprec_verify_setting extends ffi.Struct {
+  /// Reject SIPREC INVITE if any media lacks the SDP label attribute
+  /// (strict RFC 7866). If PJ_FALSE, accept and log a warning.
+  ///
+  /// Default: PJ_FALSE
+  @pj_bool_t()
+  external int require_label;
+
+  /// Reject SIPREC INVITE if the rs-metadata document is missing
+  /// (strict RFC 7866). If PJ_FALSE, accept and log a warning.
+  ///
+  /// Default: PJ_FALSE
+  @pj_bool_t()
+  external int require_metadata;
+
+  static ffi.Pointer<pjsip_siprec_verify_setting> $allocate(
+    ffi.Allocator $allocator, {
+    required int require_label,
+    required int require_metadata,
+  }) => $allocator<pjsip_siprec_verify_setting>()
+    ..ref.require_label = require_label
+    ..ref.require_metadata = require_metadata;
 }
 
 /// SSL protocol method constants.
@@ -122653,6 +125887,11 @@ final class pjsip_transaction extends ffi.Struct {
   /// Module specific data.
   @ffi.Array.multi([32])
   external ffi.Array<ffi.Pointer<ffi.Void>> mod_data;
+
+  /// Status code given by an asynchronous termination, until a final
+  /// response replaces it, or 0. Internal.
+  @ffi.Int()
+  external int term_code;
 }
 
 /// This structure represent the "public" interface of a SIP transport.
@@ -123178,9 +126417,9 @@ final class pjsip_tx_data extends ffi.Struct {
   >
   cb;
 
-  external UnnamedStruct$41 dest_info;
+  external UnnamedStruct$43 dest_info;
 
-  external UnnamedStruct$42 tp_info;
+  external UnnamedStruct$44 tp_info;
 
   /// Transport selector, to specify which transport to be used.
   /// The value here must be set with pjsip_tx_data_set_transport(),
@@ -123940,6 +127179,38 @@ final class pjsua_acc_config extends ffi.Struct {
       pjsua_sip_siprec_use.fromValue(use_siprecAsInt);
   set use_siprec(pjsua_sip_siprec_use value) => use_siprecAsInt = value.value;
 
+  /// Specify whether SIPREC label attributes ('a=label') are required
+  /// in incoming INVITE requests.
+  ///
+  /// When set to PJ_TRUE, SIPREC INVITEs without the label attribute in
+  /// all media streams will be rejected with 400 Bad Request. This enforces
+  /// RFC 7866 compliance for proper metadata correlation.
+  ///
+  /// When set to PJ_FALSE (default), the SRS will accept SIPREC INVITEs
+  /// even without labels for better interoperability. Missing labels will
+  /// be logged as warnings for debugging purposes.
+  ///
+  /// Default: The default value is taken from siprec_require_label in
+  /// pjsua_config (PJ_FALSE).
+  @pj_bool_t()
+  external int siprec_require_label;
+
+  /// Specify whether SIPREC rs-metadata documents are required
+  /// in incoming INVITE requests.
+  ///
+  /// When set to PJ_TRUE, SIPREC INVITEs without rs-metadata documents
+  /// will be rejected with 400 Bad Request. This enforces strict RFC 7866
+  /// compliance for complete recording session metadata.
+  ///
+  /// When set to PJ_FALSE (default), the SRS will accept SIPREC INVITEs
+  /// even without rs-metadata for better interoperability. Missing metadata
+  /// will be logged as warnings for debugging purposes.
+  ///
+  /// Default: The default value is taken from siprec_require_metadata in
+  /// pjsua_config (PJ_FALSE).
+  @pj_bool_t()
+  external int siprec_require_metadata;
+
   /// Specify Session Timer settings, see #pjsip_timer_setting.
   external pjsip_timer_setting timer_setting;
 
@@ -124046,8 +127317,12 @@ final class pjsua_acc_config extends ffi.Struct {
 
   /// Specify if source TCP port should be used as the initial Contact
   /// address if TCP/TLS transport is used. Note that this feature will
-  /// be automatically turned off when nameserver is configured because
-  /// it may yield different destination address due to DNS SRV resolution.
+  /// be automatically turned off when nameservers are configured
+  /// (\a pjsua_config.nameserver) or when the application sets a DNS
+  /// resolver or an external resolver on the SIP endpoint
+  /// (#pjsip_endpt_set_resolver(),
+  /// #pjsip_endpt_set_ext_resolver()), because they may yield a different
+  /// destination address due to DNS SRV resolution.
   /// Also some platforms are unable to report the local address of the
   /// TCP socket when it is still connecting. In these cases, this
   /// feature will also be turned off.
@@ -124095,6 +127370,13 @@ final class pjsua_acc_config extends ffi.Struct {
   /// the hostname of this agent. If application specifies this parameter, the
   /// value will look like "<urn:uuid:00000000-0000-1000-8000-AABBCCDDEEFF>"
   /// without the doublequote.
+  ///
+  /// An instance ID set here is sent in every REGISTER, also without SIP
+  /// outbound. Registrars such as Kamailio and Flexisip then treat contacts
+  /// with the same instance ID as one device and replace the older binding,
+  /// so the ID must be unique to the device and persistent (RFC 5626
+  /// section 4.1). The generated one is sent only with outbound: it is the
+  /// same for all instances on one host, and on iOS ("localhost").
   ///
   /// Default: empty
   external pj_str_t rfc5626_instance_id;
@@ -124246,6 +127528,39 @@ final class pjsua_acc_config extends ffi.Struct {
       pjsua_ipv6_use.fromValue(ipv6_media_useAsInt);
   set ipv6_media_use(pjsua_ipv6_use value) => ipv6_media_useAsInt = value.value;
 
+  /// Server affinity. When enabled, the account pins the resolved
+  /// next-hop server (address + transport) and reuses it across
+  /// subsequent same-account requests, instead of re-selecting on every
+  /// DNS resolution. For TLS, this skips the per-request CVE-2020-15260
+  /// hostname check on reuse: trust is asserted at handshake.
+  ///
+  /// TCP/TLS pinning is via the transport selector. UDP pinning is via
+  /// a hidden Route header (suppressed from the wire) since the UDP
+  /// listener is shared. Pin recovery on graceful migration is driven
+  /// by the auto-rereg retry path: a retry-eligible REGISTER failure
+  /// drops the auto-captured pin so the retry can pick a different
+  /// address from the resolved set. Pins set explicitly via
+  /// #pjsua_acc_set_affinity_addr are preserved across retries.
+  ///
+  /// Limitation: when #reg_use_proxy is set to 0 (REGISTER bypasses
+  /// both outbound and account proxies) and UDP affinity is enabled,
+  /// the configured proxies may still appear in REGISTER routing
+  /// alongside the affinity pin, partially defeating the
+  /// reg_use_proxy=0 intent. Use the default #PJSUA_REG_USE_ALL_PROXY
+  /// with UDP affinity if this matters.
+  ///
+  /// See \issue{4964} for the design (motivation, trust model, lifecycle).
+  ///
+  /// Default: PJSUA_SERVER_AFFINITY_UNSPECIFIED (inherit from
+  /// pjsua_config.acc_server_affinity_default).
+  @ffi.UnsignedInt()
+  external int server_affinityAsInt;
+
+  pjsua_server_affinity_mode get server_affinity =>
+      pjsua_server_affinity_mode.fromValue(server_affinityAsInt);
+  set server_affinity(pjsua_server_affinity_mode value) =>
+      server_affinityAsInt = value.value;
+
   /// Control the use of STUN for the SIP signaling.
   ///
   /// Default: PJSUA_STUN_USE_DEFAULT
@@ -124374,9 +127689,9 @@ final class pjsua_acc_config extends ffi.Struct {
   /// 6xx (global failure), and failure caused by transport problem.
   /// For registration retry caused by transport failure, the first retry
   /// will be done after \a reg_first_retry_interval seconds instead.
-  /// Note that the interval will be randomized slightly by some seconds
-  /// (specified in \a reg_retry_random_interval) to avoid all clients
-  /// re-registering at the same time.
+  /// Note that the interval will be randomized by
+  /// \a reg_retry_random_interval to avoid all clients re-registering at
+  /// the same time; see there for the resulting range.
   ///
   /// See also \a reg_first_retry_interval setting.
   ///
@@ -124386,9 +127701,9 @@ final class pjsua_acc_config extends ffi.Struct {
 
   /// This specifies the interval for the first registration retry. The
   /// registration retry is explained in \a reg_retry_interval. Note that
-  /// the value here will also be randomized by some seconds (specified
-  /// in \a reg_retry_random_interval) to avoid all clients re-registering
-  /// at the same time.
+  /// the value here will also be randomized by
+  /// \a reg_retry_random_interval to avoid all clients re-registering at
+  /// the same time; see there for the resulting range.
   ///
   /// Default: 0
   @ffi.UnsignedInt()
@@ -124400,7 +127715,11 @@ final class pjsua_acc_config extends ffi.Struct {
   /// This is useful to avoid all clients re-registering at the same time.
   /// For example, if the registration retry interval is set to 100 seconds
   /// and this is set to 10 seconds, the actual registration retry interval
-  /// will be in the range of 90 to 110 seconds.
+  /// will be in the range of 90 to 110 seconds. If the retry interval is
+  /// shorter than this value, it cannot be reduced by that much, and the
+  /// actual interval will be in the range of 0 to the retry interval plus
+  /// this value instead: for example 0 to 15 seconds for a retry interval
+  /// of 5 seconds.
   ///
   /// Default: 10
   @ffi.UnsignedInt()
@@ -124464,6 +127783,18 @@ final class pjsua_acc_config extends ffi.Struct {
   @pj_bool_t()
   external int enable_rtcp_mux;
 
+  /// Preserve the call's conference bridge slot (and its connections, mute,
+  /// and level settings) across media renegotiation. When enabled, if a
+  /// re-INVITE/UPDATE recreates the audio stream but keeps it as active
+  /// audio, the conference slot is re-used (via detach/replace) instead of
+  /// being removed and re-added, so the slot id and all its state survive.
+  /// Media that is removed, deactivated, or changes type is still removed
+  /// normally.
+  ///
+  /// Default: PJ_FALSE (keep the traditional remove/add behavior).
+  @pj_bool_t()
+  external int preserve_conf_slot;
+
   /// RTCP Feedback configuration.
   external pjmedia_rtcp_fb_setting rtcp_fb_cfg;
 
@@ -124510,6 +127841,11 @@ final class pjsua_acc_config extends ffi.Struct {
   /// Default: PJ_TRUE (automatic response for backward compatibility)
   @pj_bool_t()
   external int auto_repond_sip_message;
+
+  /// Make new calls on this account application-managed from creation.
+  /// Default: PJ_FALSE.
+  @pj_bool_t()
+  external int media_app_managed;
 }
 
 /// Parameters for account deletion with pjsua_acc_del2(). Application should
@@ -124862,7 +128198,13 @@ enum pjsua_call_flag {
   PJSUA_CALL_SET_MEDIA_DIR(128),
 
   /// Disable inter-media synchronization.
-  PJSUA_CALL_NO_MEDIA_SYNC(256);
+  PJSUA_CALL_NO_MEDIA_SYNC(256),
+
+  /// Let the application manage all SDP media on this call. Set before
+  /// creating the call; it cannot be enabled or disabled later.
+  /// An SDP with no media lines or all media ports set to zero does not
+  /// cause the call to be rejected for lack of active media.
+  PJSUA_CALL_MEDIA_APP_MANAGED(512);
 
   final int value;
   const pjsua_call_flag(this.value);
@@ -124877,6 +128219,7 @@ enum pjsua_call_flag {
     64 => PJSUA_CALL_UPDATE_TARGET,
     128 => PJSUA_CALL_SET_MEDIA_DIR,
     256 => PJSUA_CALL_NO_MEDIA_SYNC,
+    512 => PJSUA_CALL_MEDIA_APP_MANAGED,
     _ => throw ArgumentError('Unknown value for pjsua_call_flag: $value'),
   };
 }
@@ -125038,7 +128381,7 @@ final class pjsua_call_info extends ffi.Struct {
   @ffi.UnsignedInt()
   external int rem_txt_cnt;
 
-  external UnnamedStruct$58 buf_;
+  external UnnamedStruct$60 buf_;
 }
 
 /// Call media information.
@@ -125103,6 +128446,34 @@ enum pjsua_call_media_status {
       'Unknown value for pjsua_call_media_status: $value',
     ),
   };
+}
+
+/// Parameters for call operations with optional application SDP. Application
+/// should use #pjsua_call_op_param_default() to initialize this structure.
+final class pjsua_call_op_param extends ffi.Struct {
+  /// Optional call setting for all operations.
+  external ffi.Pointer<pjsua_call_setting> opt;
+
+  /// Optional local SDP offer for all operations.
+  external ffi.Pointer<pjmedia_sdp_session> sdp;
+
+  /// User data for #pjsua_call_make_call2().
+  external ffi.Pointer<ffi.Void> user_data;
+
+  /// Optional SIP message data for all operations.
+  external ffi.Pointer<pjsua_msg_data> msg_data;
+
+  static ffi.Pointer<pjsua_call_op_param> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<pjsua_call_setting> opt,
+    required ffi.Pointer<pjmedia_sdp_session> sdp,
+    required ffi.Pointer<ffi.Void> user_data,
+    required ffi.Pointer<pjsua_msg_data> msg_data,
+  }) => $allocator<pjsua_call_op_param>()
+    ..ref.opt = opt
+    ..ref.sdp = sdp
+    ..ref.user_data = user_data
+    ..ref.msg_data = msg_data;
 }
 
 /// Parameters for sending DTMF. Application should use
@@ -125380,6 +128751,58 @@ final class pjsua_callback extends ffi.Struct {
   >
   on_call_tsx_state;
 
+  /// Notification when an in-dialog UAC transaction within the call is
+  /// about to cause the call to be terminated due to RFC 3261 #12.2.1.2
+  /// failures: 408 Request Timeout, transaction timeout, or 481
+  /// Call/Transaction Does Not Exist. The library would otherwise send
+  /// BYE automatically.
+  ///
+  /// If implemented, the application can return PJ_TRUE to suppress the
+  /// automatic termination and keep the call alive, e.g. when an INFO or
+  /// MESSAGE request fails for application-level reasons (see RFC 5057
+  /// #5.2; ETSI EN 16072 eCall, etc.). When suppressed, the library
+  /// still cancels any pending SDP offer that the failed re-INVITE or
+  /// UPDATE carried, so the call remains usable for subsequent
+  /// renegotiation. inv->cause is not set to the failed status.
+  ///
+  /// Interaction with pjsip_cfg()->endpt.keep_inv_after_tsx_timeout:
+  /// when that global flag is set, the 408/timeout branch is short-
+  /// circuited before the callback is reached, so the callback is not
+  /// invoked for 408 -- the session is already kept by the global flag.
+  /// The callback is still invoked for 481. Applications that want this
+  /// callback to be the sole authority for both should leave the global
+  /// flag at its default (PJ_FALSE).
+  ///
+  /// Threading: invoked synchronously while the dialog group lock is
+  /// held. The application MUST NOT call any pjsua, pjsip_dlg, or
+  /// pjsip_inv API that would acquire a higher-order lock (PJSUA_LOCK
+  /// > dialog grp_lock > tsx grp_lock) from inside this callback --
+  /// doing so risks deadlock. Defer such work to a timer.
+  ///
+  /// Note: this callback must be set in pjsua_callback BEFORE
+  /// pjsua_init(); installing it later has no effect because pjsua wires
+  /// the underlying pjsip-ua hook only at init time.
+  ///
+  /// This callback is optional. When not set, the call is terminated as
+  /// per the default behavior.
+  ///
+  /// @param call_id   The call identification.
+  /// @param tsx       The failed UAC transaction.
+  /// @param e         The event that caused the failure.
+  ///
+  /// @return          PJ_TRUE to suppress the automatic call termination.
+  /// PJ_FALSE (default) to keep current behavior.
+  external ffi.Pointer<
+    ffi.NativeFunction<
+      pj_bool_t Function(
+        pjsua_call_id call_id,
+        ffi.Pointer<pjsip_transaction> tsx,
+        ffi.Pointer<pjsip_event> e,
+      )
+    >
+  >
+  on_call_tsx_terminate_session;
+
   /// Notify application when a transaction started by pjsua_acc_send_request()
   /// has been completed,i.e. when a response has been received.
   ///
@@ -125461,6 +128884,17 @@ final class pjsua_callback extends ffi.Struct {
   /// Note: if implemented, on_stream_created2() callback will be called
   /// instead of this one.
   ///
+  /// \warning
+  /// Same lifetime contract as on_stream_created2(): if the substituted
+  /// port wraps the original audio stream port, the wrapper must pin
+  /// the inner port via pj_grp_lock_add_ref() on (*p_port)->grp_lock at
+  /// construction and release it from on_destroy(). This callback has
+  /// no #pjsua_on_stream_created_param::destroy_port equivalent, so the
+  /// application must call pjmedia_port_destroy() on the substituted
+  /// port itself (e.g. from on_stream_destroyed()) so the destroy
+  /// chain fires. Prefer on_stream_created2() for new code. See
+  /// "Customizing the Audio Stream Port" in the docs guide.
+  ///
   /// @param call_id       Call identification.
   /// @param strm          Audio media stream.
   /// @param stream_idx    Stream index in the audio media session.
@@ -125484,6 +128918,20 @@ final class pjsua_callback extends ffi.Struct {
   /// registered to the conference bridge. Application may return different
   /// audio media port if it has added media processing port to the stream.
   /// This media port then will be added to the conference bridge instead.
+  ///
+  /// \warning
+  /// If the substituted port retains a pointer to the original audio
+  /// stream port (e.g. a DSP wrapper around it), the application must
+  /// take a reference on the inner port's group lock at construction
+  /// (pj_grp_lock_add_ref() on the original param->port->grp_lock) and
+  /// release it from the wrapper's on_destroy(). Otherwise
+  /// pjmedia_stream_destroy(), which PJSUA calls unconditionally at
+  /// call teardown, may free the inner port while the conference bridge
+  /// is still iterating over the wrapper. The substituted port also
+  /// needs its own pool released from on_destroy(); set
+  /// #pjsua_on_stream_created_param::destroy_port to PJ_TRUE so PJSUA
+  /// fires the destroy chain. See "Customizing the Audio Stream Port"
+  /// in the docs guide for the full contract.
   ///
   /// @param call_id       Call identification.
   /// @param param         The on stream created callback parameter.
@@ -125581,6 +129029,8 @@ final class pjsua_callback extends ffi.Struct {
   /// is not defined, the default behavior is to accept the
   /// transfer. See also on_call_transfer_request2() callback for
   /// the version with \a pjsua_call_setting in the argument list.
+  /// Automatic transfers requiring application-managed SDP are rejected
+  /// with 488 before this callback.
   ///
   /// @param call_id   The call index.
   /// @param dst       The destination where the call will be
@@ -125603,6 +129053,8 @@ final class pjsua_callback extends ffi.Struct {
   /// by setting the code (default is 202). When this callback
   /// is not defined, the default behavior is to accept the
   /// transfer.
+  /// Automatic transfers requiring application-managed SDP are rejected
+  /// with 488 before this callback.
   ///
   /// @param call_id   The call index.
   /// @param dst       The destination where the call will be
@@ -125748,16 +129200,27 @@ final class pjsua_callback extends ffi.Struct {
   >
   on_call_rx_offer;
 
-  /// Notify application when call has received a re-INVITE with offer
-  /// from the peer. It allows more fine-grained control over the response
-  /// to a re-INVITE. If application sets async to PJ_TRUE, it can send
+  /// Notify application when call has received a re-INVITE from the peer.
+  /// It allows more fine-grained control over the response to a re-INVITE.
+  /// If application sets async to PJ_TRUE, it can send
   /// the reply manually using the function #pjsua_call_answer_with_sdp().
   /// Otherwise, by default the re-INVITE will be answered automatically
   /// after the callback returns.
   ///
-  /// Currently, this callback is only called for re-INVITE with
-  /// SDP, but app should be prepared to handle the case of re-INVITE
-  /// without SDP.
+  /// For a re-INVITE without SDP, this callback is called with a NULL offer
+  /// only for application-managed calls or when
+  /// pjsua_config.notify_offerless_reinvite is enabled. Otherwise, ordinary
+  /// calls handle the request automatically without invoking this callback.
+  /// By default, the active local SDP is re-offered.
+  /// Application may set \a async to PJ_TRUE and
+  /// later send the response with #pjsua_call_answer_with_sdp(), supplying
+  /// its own local SDP offer. On the asynchronous path, a successful final
+  /// response requires an application-supplied offer; the active local SDP
+  /// is not automatically re-offered.
+  /// On the synchronous offerless path, any 2xx callback code is treated
+  /// as 200, and final rejection codes (300-699) are accepted. Codes outside
+  /// 200-699 are rejected with 500. For a re-INVITE containing SDP, only
+  /// 200 and 488 are valid callback codes.
   ///
   /// Remarks: If manually answering at a later timing, application may
   /// need to monitor on_call_tsx_state() callback to check whether
@@ -125765,17 +129228,31 @@ final class pjsua_callback extends ffi.Struct {
   /// being cancelled.
   ///
   /// Note: on_call_rx_offer() will still be called after this callback,
-  /// but only if async is PJ_FALSE and code is 200.
+  /// but only if the re-INVITE contains SDP, async is PJ_FALSE and code
+  /// is 200.
+  ///
+  /// Answering manually also allows application to accept media that
+  /// pjsua does not manage (e.g. T.38 image/udptl), by answering with its
+  /// own SDP that keeps such media active. Such media is then reported as
+  /// disabled (status PJSUA_CALL_MEDIA_NONE, type PJMEDIA_TYPE_UNKNOWN)
+  /// and is handled entirely by the application, which should also keep it
+  /// active in the offers pjsua generates later on the call (e.g. hold),
+  /// as pjsua deactivates it there, see on_call_sdp_created().
   ///
   /// @param call_id   The call index.
-  /// @param offer     Remote offer.
+  /// @param offer     Remote offer, or NULL for a re-INVITE without SDP
+  /// on an application-managed call or when
+  /// pjsua_config.notify_offerless_reinvite is enabled.
   /// @param rdata     The received re-INVITE request.
   /// @param reserved  Reserved param, currently not used.
   /// @param async     On input, it is PJ_FALSE. Set to PJ_TRUE if
   /// app wants to manually answer the re-INVITE.
   /// @param code      Status code to be returned for answering the
   /// offer. On input, it contains status code 200.
-  /// Currently, valid values are only 200 and 488.
+  /// For a re-INVITE containing SDP, valid values are 200
+  /// and 488. For a synchronous offerless re-INVITE, 2xx
+  /// is treated as 200, 300-699 rejects the request, and
+  /// values outside 200-699 are changed to 500.
   /// @param opt       The current call setting, application can update
   /// this setting for answering the offer.
   external ffi.Pointer<
@@ -125821,6 +129298,46 @@ final class pjsua_callback extends ffi.Struct {
   >
   on_call_tx_offer;
 
+  /// Notify application when SIPREC rs-metadata is updated via
+  /// mid-dialog re-INVITE or UPDATE request. This allows applications
+  /// to track metadata changes during the lifetime of a recording
+  /// session, as required by RFC 7866.
+  ///
+  /// The callback also delivers the initial rs-metadata carried by an
+  /// incoming INVITE, with old_metadata set to NULL. This initial
+  /// notification is sent once, right after on_incoming_call(), for
+  /// any call that was not hung up there, so it may arrive while the
+  /// call is still ringing (not yet answered). Mid-dialog updates, in
+  /// contrast, are notified only after the re-INVITE/UPDATE carrying
+  /// them has been accepted.
+  ///
+  /// The metadata is temporary and valid only during the callback.
+  /// Applications must copy the data to their own storage if persistence
+  /// is needed.
+  ///
+  /// This callback is optional. When not set, metadata updates are
+  /// handled internally without application notification.
+  ///
+  /// @param call_id       The call index.
+  /// @param old_metadata   Previous metadata: NULL for the initial
+  /// notification, otherwise the previously cached
+  /// metadata of the call (may be empty).
+  /// @param new_metadata   New metadata (temporary - copy if needed).
+  /// @param rdata         The received request containing the update, or
+  /// NULL when the update is delivered after the
+  /// request has been answered asynchronously.
+  external ffi.Pointer<
+    ffi.NativeFunction<
+      ffi.Void Function(
+        pjsua_call_id call_id,
+        ffi.Pointer<pj_str_t> old_metadata,
+        ffi.Pointer<pj_str_t> new_metadata,
+        ffi.Pointer<pjsip_rx_data> rdata$1,
+      )
+    >
+  >
+  on_call_siprec_metadata_update;
+
   /// Notify application when registration or unregistration has been
   /// initiated. Note that this only notifies the initial registration
   /// and unregistration. Once registration session is active, subsequent
@@ -125848,7 +129365,8 @@ final class pjsua_callback extends ffi.Struct {
 
   /// Notify application when registration status has changed.
   /// Application may then query the account info to get the
-  /// registration details.
+  /// registration details. The result of a REGISTER is not reported once
+  /// the account has sent a newer one, which reports its own.
   ///
   /// @param acc_id        The account ID.
   external ffi.Pointer<
@@ -125858,7 +129376,8 @@ final class pjsua_callback extends ffi.Struct {
 
   /// Notify application when registration status has changed.
   /// Application may inspect the registration info to get the
-  /// registration status details.
+  /// registration status details. As with \a on_reg_state, the result of
+  /// a REGISTER is not reported once the account has sent a newer one.
   ///
   /// @param acc_id        The account ID.
   /// @param info          The registration info.
@@ -126308,7 +129827,8 @@ final class pjsua_callback extends ffi.Struct {
   /// Callback when the sound device is about to be opened or closed.
   /// This callback will be called even when null sound device or no
   /// sound device is configured by the application (i.e. the
-  /// #pjsua_set_null_snd_dev() and #pjsua_set_no_snd_dev() APIs).
+  /// #pjsua_set_null_snd_dev(), #pjsua_set_null_snd_dev2(), and
+  /// #pjsua_set_no_snd_dev() APIs).
   /// Application can use the API #pjsua_get_snd_dev() to get the info
   /// about which sound device is going to be opened/closed.
   ///
@@ -126505,7 +130025,12 @@ final class pjsua_callback extends ffi.Struct {
   /// \a param->handled to PJ_TRUE and later call
   /// pjsip_auth_clt_async_send_req() to resend with authentication,
   /// or pjsip_auth_clt_async_abandon() to give up. Both may be called
-  /// synchronously within this callback or deferred.
+  /// synchronously within this callback or deferred. A deferred REGISTER
+  /// is not sent, and PJ_ECANCELLED is returned, if the account has sent
+  /// or started another REGISTER since the challenge, or has dropped its
+  /// registration and the deferred REGISTER is not an unregistration.
+  /// Abandoning such a REGISTER doesn't report a registration failure:
+  /// the newer REGISTER reports the result.
   ///
   /// If \a param->handled is left as PJ_FALSE (the default), the library
   /// falls back to synchronous authentication using configured credentials.
@@ -126523,6 +130048,33 @@ final class pjsua_callback extends ffi.Struct {
     >
   >
   on_auth_challenge;
+
+  /// Notify application when the framework needs to send an ACK request
+  /// after it receives an incoming 2xx response for INVITE (e.g. when the
+  /// 2xx response carries a late SDP offer). Implementing this callback
+  /// alone does not transfer responsibility for sending the ACK. The
+  /// framework continues to send it automatically unless this callback
+  /// returns PJ_TRUE. When it returns PJ_TRUE, the application is
+  /// responsible for creating and sending the ACK itself, using
+  /// #pjsua_call_send_ack(). This allows an SDP answer to be attached to
+  /// the ACK or the ACK transmission to be delayed, e.g. while waiting for
+  /// the SDP answer in 3PCC scenarios.
+  ///
+  /// @param call_id   The call index.
+  /// @param rdata     The received 2xx response that triggered the need to
+  /// send an ACK request.
+  /// @return          PJ_TRUE to suppress the automatic ack request sending.
+  /// PJ_FALSE (default) to keep current behavior, automatic
+  /// ACK sending by the framework will proceed as usual.
+  external ffi.Pointer<
+    ffi.NativeFunction<
+      pj_bool_t Function(
+        pjsua_call_id call_id,
+        ffi.Pointer<pjsip_rx_data> rdata$1,
+      )
+    >
+  >
+  on_call_send_ack;
 
   static ffi.Pointer<pjsua_callback> $allocate(
     ffi.Allocator $allocator, {
@@ -126552,6 +130104,16 @@ final class pjsua_callback extends ffi.Struct {
       >
     >
     on_call_tsx_state,
+    required ffi.Pointer<
+      ffi.NativeFunction<
+        pj_bool_t Function(
+          pjsua_call_id call_id,
+          ffi.Pointer<pjsip_transaction> tsx,
+          ffi.Pointer<pjsip_event> e,
+        )
+      >
+    >
+    on_call_tsx_terminate_session,
     required ffi.Pointer<
       ffi.NativeFunction<
         ffi.Void Function(
@@ -126747,6 +130309,17 @@ final class pjsua_callback extends ffi.Struct {
       >
     >
     on_call_tx_offer,
+    required ffi.Pointer<
+      ffi.NativeFunction<
+        ffi.Void Function(
+          pjsua_call_id call_id,
+          ffi.Pointer<pj_str_t> old_metadata,
+          ffi.Pointer<pj_str_t> new_metadata,
+          ffi.Pointer<pjsip_rx_data> rdata$1,
+        )
+      >
+    >
+    on_call_siprec_metadata_update,
     required ffi.Pointer<
       ffi.NativeFunction<
         ffi.Void Function(pjsua_acc_id acc_id, pj_bool_t renew)
@@ -127019,10 +130592,20 @@ final class pjsua_callback extends ffi.Struct {
       >
     >
     on_auth_challenge,
+    required ffi.Pointer<
+      ffi.NativeFunction<
+        pj_bool_t Function(
+          pjsua_call_id call_id,
+          ffi.Pointer<pjsip_rx_data> rdata$1,
+        )
+      >
+    >
+    on_call_send_ack,
   }) => $allocator<pjsua_callback>()
     ..ref.on_call_state = on_call_state
     ..ref.on_incoming_call = on_incoming_call
     ..ref.on_call_tsx_state = on_call_tsx_state
+    ..ref.on_call_tsx_terminate_session = on_call_tsx_terminate_session
     ..ref.on_acc_send_request = on_acc_send_request
     ..ref.on_call_media_state = on_call_media_state
     ..ref.on_call_sdp_created = on_call_sdp_created
@@ -127043,6 +130626,7 @@ final class pjsua_callback extends ffi.Struct {
     ..ref.on_call_rx_offer = on_call_rx_offer
     ..ref.on_call_rx_reinvite = on_call_rx_reinvite
     ..ref.on_call_tx_offer = on_call_tx_offer
+    ..ref.on_call_siprec_metadata_update = on_call_siprec_metadata_update
     ..ref.on_reg_started = on_reg_started
     ..ref.on_reg_started2 = on_reg_started2
     ..ref.on_reg_state = on_reg_state
@@ -127077,7 +130661,8 @@ final class pjsua_callback extends ffi.Struct {
     ..ref.on_rejected_incoming_call = on_rejected_incoming_call
     ..ref.on_conf_op_completed = on_conf_op_completed
     ..ref.on_vid_conf_op_completed = on_vid_conf_op_completed
-    ..ref.on_auth_challenge = on_auth_challenge;
+    ..ref.on_auth_challenge = on_auth_challenge
+    ..ref.on_call_send_ack = on_call_send_ack;
 }
 
 /// This structure describes codec information, which can be retrieved by
@@ -127190,12 +130775,16 @@ final class pjsua_config extends ffi.Struct {
   /// Number of nameservers. If no name server is configured, the SIP SRV
   /// resolution would be disabled, and domain will be resolved with
   /// standard pj_gethostbyname() function.
+  /// The nameservers can be changed later with #pjsua_update_nameservers().
   @ffi.UnsignedInt()
   external int nameserver_count;
 
   /// Array of nameservers to be used by the SIP resolver subsystem.
   /// The order of the name server specifies the priority (first name
   /// server will be used first, unless it is not reachable).
+  /// Each entry is an IP address or a hostname with an optional port,
+  /// e.g: "8.8.8.8", "10.0.0.1:5353", or "[2001:db8::1]:5353". Invalid
+  /// entries are ignored if at least one entry is valid.
   @ffi.Array.multi([4])
   external ffi.Array<pj_str_t> nameserver;
 
@@ -127341,6 +130930,36 @@ final class pjsua_config extends ffi.Struct {
       pjsua_sip_siprec_use.fromValue(use_siprecAsInt);
   set use_siprec(pjsua_sip_siprec_use value) => use_siprecAsInt = value.value;
 
+  /// Specify whether SIPREC label attributes ('a=label') are required
+  /// in incoming INVITE requests.
+  ///
+  /// When set to PJ_TRUE, SIPREC INVITEs without the label attribute in
+  /// all media streams will be rejected with 400 Bad Request. This enforces
+  /// RFC 7866 compliance for proper metadata correlation.
+  ///
+  /// When set to PJ_FALSE (default), the SRS will accept SIPREC INVITEs
+  /// even without labels for better interoperability. Missing labels will
+  /// be logged as warnings for debugging purposes.
+  ///
+  /// Default: PJ_FALSE (allow for interoperability)
+  @pj_bool_t()
+  external int siprec_require_label;
+
+  /// Specify whether SIPREC rs-metadata documents are required
+  /// in incoming INVITE requests.
+  ///
+  /// When set to PJ_TRUE, SIPREC INVITEs without rs-metadata documents
+  /// will be rejected with 400 Bad Request. This enforces strict RFC 7866
+  /// compliance for complete recording session metadata.
+  ///
+  /// When set to PJ_FALSE (default), the SRS will accept SIPREC INVITEs
+  /// even without rs-metadata for better interoperability. Missing metadata
+  /// will be logged as warnings for debugging purposes.
+  ///
+  /// Default: PJ_FALSE (allow for interoperability)
+  @pj_bool_t()
+  external int siprec_require_metadata;
+
   /// Handle unsolicited NOTIFY requests containing message waiting
   /// indication (MWI) info. Unsolicited MWI is incoming NOTIFY requests
   /// which are not requested by client with SUBSCRIBE request.
@@ -127459,6 +131078,57 @@ final class pjsua_config extends ffi.Struct {
   /// Default: PJ_TRUE
   @pj_bool_t()
   external int no_refer_sub;
+
+  /// Default value for pjsua_acc_config.server_affinity. New accounts
+  /// with server_affinity set to PJSUA_SERVER_AFFINITY_UNSPECIFIED will
+  /// inherit this value.
+  ///
+  /// Default: PJSUA_ACC_SERVER_AFFINITY_DEFAULT
+  @pj_bool_t()
+  external int acc_server_affinity_default;
+
+  /// Send a request again to the next server when the server answers 503
+  /// or doesn't answer, such as the next DNS SRV target of the registrar,
+  /// and remember the servers that failed. This is applied to
+  /// pjsip_cfg()->endpt.server_failover when it differs from the default,
+  /// so an application that sets that itself keeps its setting with the
+  /// default here, and #pjsua_destroy() restores the previous value.
+  /// Please see #pjsip_endpt_send_request() for more info. On an IP
+  /// address change,
+  /// the failed servers are forgotten whatever this setting, including the
+  /// ones marked by the application, see
+  /// #pjsip_endpt_clear_failed_servers().
+  ///
+  /// Default: PJSIP_SERVER_FAILOVER (disabled)
+  @pj_bool_t()
+  external int server_failover;
+
+  /// Resolve with the system resolver while no nameserver answers, see
+  /// #PJ_DNS_RESOLVER_SYS_FALLBACK: a DNS A or AAAA query which no
+  /// nameserver answers is resolved with the system resolver instead, as
+  /// without a nameserver, until one answers again. This is applied to the
+  /// DNS resolver of PJSUA when it is created, from \a nameserver here or
+  /// with #pjsua_update_nameservers(). Note that #pjsua_destroy() turns
+  /// it off first, so that unregistering starts no lookup, and then waits
+  /// for the lookups already running, up to the timeout of the system
+  /// resolver: on a mobile device, call it off the main thread.
+  ///
+  /// Default: PJ_DNS_RESOLVER_SYS_FALLBACK (disabled)
+  @pj_bool_t()
+  external int resolver_fallback;
+
+  /// Invoke #pjsua_callback.on_call_rx_reinvite for re-INVITEs without SDP
+  /// on ordinary calls. The callback receives a NULL offer and may accept,
+  /// reject, or asynchronously answer the request. Applications enabling
+  /// this option must handle a NULL offer in the callback.
+  ///
+  /// Application-managed calls receive this notification regardless of
+  /// this setting. When disabled, ordinary calls handle offerless
+  /// re-INVITEs automatically without invoking the callback.
+  ///
+  /// Default: PJ_FALSE
+  @pj_bool_t()
+  external int notify_offerless_reinvite;
 }
 
 /// This enumeration specifies the contact rewrite method.
@@ -127586,6 +131256,11 @@ final class pjsua_dtmf_event extends ffi.Struct {
   @ffi.UnsignedInt()
   external int flags;
 
+  /// The media index of the audio stream that received the DTMF, or -1
+  /// if the DTMF was not received via a media stream (e.g. SIP INFO).
+  @ffi.Int()
+  external int med_idx;
+
   static ffi.Pointer<pjsua_dtmf_event> $allocate(
     ffi.Allocator $allocator, {
     required pjsua_dtmf_method method,
@@ -127593,12 +131268,14 @@ final class pjsua_dtmf_event extends ffi.Struct {
     required int digit,
     required int duration,
     required int flags,
+    required int med_idx,
   }) => $allocator<pjsua_dtmf_event>()
     ..ref.method = method
     ..ref.timestamp = timestamp
     ..ref.digit = digit
     ..ref.duration = duration
-    ..ref.flags = flags;
+    ..ref.flags = flags
+    ..ref.med_idx = med_idx;
 }
 
 /// This will contain the information of the callback \a on_dtmf_digit2.
@@ -127619,15 +131296,22 @@ final class pjsua_dtmf_info extends ffi.Struct {
   @ffi.UnsignedInt()
   external int duration;
 
+  /// The media index of the audio stream that received the DTMF, or -1
+  /// if the DTMF was not received via a media stream (e.g. SIP INFO).
+  @ffi.Int()
+  external int med_idx;
+
   static ffi.Pointer<pjsua_dtmf_info> $allocate(
     ffi.Allocator $allocator, {
     required pjsua_dtmf_method method,
     required int digit,
     required int duration,
+    required int med_idx,
   }) => $allocator<pjsua_dtmf_info>()
     ..ref.method = method
     ..ref.digit = digit
-    ..ref.duration = duration;
+    ..ref.duration = duration
+    ..ref.med_idx = med_idx;
 }
 
 /// This enumeration specifies DTMF method.
@@ -127825,15 +131509,15 @@ enum pjsua_ip_change_op {
 
 /// This will contain the information of the callback \a on_ip_change_progress.
 final class pjsua_ip_change_op_info extends ffi.Union {
-  external UnnamedStruct$59 lis_restart;
+  external UnnamedStruct$61 lis_restart;
 
-  external UnnamedStruct$60 acc_shutdown_tp;
+  external UnnamedStruct$62 acc_shutdown_tp;
 
-  external UnnamedStruct$61 acc_update_contact;
+  external UnnamedStruct$63 acc_update_contact;
 
-  external UnnamedStruct$62 acc_hangup_calls;
+  external UnnamedStruct$64 acc_hangup_calls;
 
-  external UnnamedStruct$63 acc_reinvite_calls;
+  external UnnamedStruct$65 acc_reinvite_calls;
 }
 
 /// This structure describe the parameter passed to #pjsua_handle_ip_change().
@@ -128069,8 +131753,16 @@ final class pjsua_media_config extends ffi.Struct {
 
   /// Sound device uses \ref PJMEDIA_CLOCK instead of native sound device
   /// clock, generally this will be able to reduce jitter and clock drift.
+  /// It also moves the media processing (mixing, encoding, transmission)
+  /// off the sound device callback, which then only moves frames in and
+  /// out of the delay buffers.
   ///
   /// This option is not applicable for encoded/non-PCM format.
+  ///
+  /// Note that this applies to the main sound device only. An extra sound
+  /// device created by pjsua_ext_snd_dev_create() takes its settings from
+  /// the supplied #pjmedia_snd_port_param, so it needs
+  /// PJMEDIA_SND_PORT_USE_SW_CLOCK set in its \a options field.
   ///
   /// Default value: PJSUA_DEFAULT_SND_USE_SW_CLOCK
   @pj_bool_t()
@@ -128103,10 +131795,9 @@ final class pjsua_media_config extends ffi.Struct {
   /// Total number of threads that can be used by the conference bridge
   /// including get_frame() thread.
   ///
-  /// This value is used to determine if the conference bridge should be
-  /// implemented as a parallel bridge or not.
-  /// If the value is set to 0 or 1, the conference bridge will be implemented as a
-  /// serial bridge, otherwise it will be implemented as a parallel bridge.
+  /// If the value is set to 0 or 1, the conference bridge processes the
+  /// ports sequentially in the get_frame() thread, otherwise it processes
+  /// them in parallel using additional worker threads.
   ///
   /// This value is ignored by all conference backends except for the
   /// multithreaded conference bridge backend
@@ -128115,6 +131806,21 @@ final class pjsua_media_config extends ffi.Struct {
   /// Default value: PJMEDIA_CONF_THREADS
   @ffi.UnsignedInt()
   external int conf_threads;
+
+  /// The priority of the conference bridge worker threads, see
+  /// pjmedia_conf_param::worker_thread_prio for more info. The valid value
+  /// range is platform dependent, see #pj_thread_get_prio_min() and
+  /// #pj_thread_get_prio_max(), while zero means the worker threads will
+  /// use the priority assigned by the OS, and #PJMEDIA_CONF_THREAD_PRIO_MAX
+  /// the highest priority.
+  ///
+  /// This value is ignored by all conference backends except for the
+  /// multithreaded conference bridge backend
+  /// (PJMEDIA_CONF_PARALLEL_BRIDGE_BACKEND).
+  ///
+  /// Default value: PJMEDIA_CONF_THREAD_PRIO_MAX
+  @ffi.Int()
+  external int conf_thread_prio;
 
   /// Specify whether the media manager should manage its own
   /// ioqueue for the RTP/RTCP sockets. If yes, ioqueue will be created
@@ -128295,8 +132001,11 @@ final class pjsua_media_config extends ffi.Struct {
   external pj_turn_sock_tls_cfg turn_tls_setting;
 
   /// Specify idle time of sound device before it is automatically closed,
-  /// in seconds. Use value -1 to disable the auto-close feature of sound
-  /// device
+  /// in seconds. The sound device is idle when there is no active call and
+  /// no connection in the conference bridge. This also applies to a sound
+  /// device opened by the application, e.g. via pjsua_set_snd_dev() or
+  /// pjsua_set_null_snd_dev(). Use value -1 to disable the auto-close
+  /// feature of sound device.
   ///
   /// Default : 1
   @ffi.Int()
@@ -128470,6 +132179,27 @@ enum pjsua_nat64_opt {
   };
 }
 
+/// This structure specifies the parameters to set null sound device.
+/// Use pjsua_null_snd_dev_param_default() to initialize this structure with
+/// default values. Application should only override relevant fields to keep
+/// forward compatibility when new fields are added in the future.
+final class pjsua_null_snd_dev_param extends ffi.Struct {
+  /// If PJ_TRUE, switch using a gapless handover (start null clock first,
+  /// then stop old device). If PJ_FALSE, use legacy behavior (stop old
+  /// device first, then start null clock).
+  ///
+  /// Default: PJ_FALSE
+  @pj_bool_t()
+  external int avoid_clock_gap;
+
+  static ffi.Pointer<pjsua_null_snd_dev_param> $allocate(
+    ffi.Allocator $allocator, {
+    required int avoid_clock_gap,
+  }) =>
+      $allocator<pjsua_null_snd_dev_param>()
+        ..ref.avoid_clock_gap = avoid_clock_gap;
+}
+
 /// This structure contains the parameters for \a on_auth_challenge callback.
 final class pjsua_on_auth_challenge_param extends ffi.Struct {
   /// The account ID associated with the challenged request.
@@ -128566,7 +132296,7 @@ final class pjsua_on_rejected_incoming_call_param extends ffi.Struct {
   /// to NULL.
   external ffi.Pointer<pjsip_rx_data> rdata$1;
 
-  external UnnamedStruct$64 buf_;
+  external UnnamedStruct$66 buf_;
 }
 
 /// Structure to be passed to on stream created callback.
@@ -128591,6 +132321,20 @@ final class pjsua_on_stream_created_param extends ffi.Struct {
   /// On input, it specifies the audio media port of the stream. Application
   /// may modify this pointer to point to different media port to be
   /// registered to the conference bridge.
+  ///
+  /// \warning
+  /// If the substituted port retains a pointer to the original audio
+  /// stream port (e.g. a DSP wrapper around it), the application must
+  /// take a reference on the inner port's group lock at construction
+  /// (pj_grp_lock_add_ref() on the original port->grp_lock) and release
+  /// it from the wrapper's on_destroy(). Otherwise
+  /// pjmedia_stream_destroy(), which PJSUA calls unconditionally at
+  /// call teardown, may free the inner port while the conference bridge
+  /// is still iterating over the wrapper. The substituted port also
+  /// needs its own pool released from on_destroy(); set
+  /// #pjsua_on_stream_created_param::destroy_port to PJ_TRUE so PJSUA
+  /// fires the destroy chain. See "Customizing the Audio Stream Port"
+  /// in the docs guide for the full contract.
   external ffi.Pointer<pjmedia_port> port;
 
   static ffi.Pointer<pjsua_on_stream_created_param> $allocate(
@@ -128649,6 +132393,33 @@ final class pjsua_reg_info extends ffi.Struct {
     ..ref.cbparam = cbparam
     ..ref.regc = regc
     ..ref.renew = renew;
+}
+
+/// Specify how server affinity is configured per account. Tristate so that
+/// pjsua_acc_modify() can leave the inherited setting intact by passing
+/// PJSUA_SERVER_AFFINITY_UNSPECIFIED. UNSPECIFIED falls back to the global
+/// pjsua_config.acc_server_affinity_default.
+enum pjsua_server_affinity_mode {
+  /// Inherit from pjsua_config.acc_server_affinity_default.
+  PJSUA_SERVER_AFFINITY_UNSPECIFIED(0),
+
+  /// Server affinity disabled.
+  PJSUA_SERVER_AFFINITY_DISABLED(1),
+
+  /// Server affinity enabled.
+  PJSUA_SERVER_AFFINITY_ENABLED(2);
+
+  final int value;
+  const pjsua_server_affinity_mode(this.value);
+
+  static pjsua_server_affinity_mode fromValue(int value) => switch (value) {
+    0 => PJSUA_SERVER_AFFINITY_UNSPECIFIED,
+    1 => PJSUA_SERVER_AFFINITY_DISABLED,
+    2 => PJSUA_SERVER_AFFINITY_ENABLED,
+    _ => throw ArgumentError(
+      'Unknown value for pjsua_server_affinity_mode: $value',
+    ),
+  };
 }
 
 /// This enumeration specifies the usage of SIPREC extension.
@@ -129111,6 +132882,10 @@ final class pjsua_txt_stream_data extends ffi.Struct {
   /// The content of the text block.
   /// Note that the text can be empty.
   external pj_str_t text;
+
+  /// The index of the text media stream that received the text.
+  @ffi.Int()
+  external int med_idx;
 }
 
 /// This enumeration controls the use of UPnP in the account.
@@ -129342,8 +133117,7 @@ final class ptr extends ffi.Struct {
   external pj_str_t name;
 }
 
-typedef ptrdiff_t = ffi.Long;
-typedef Dartptrdiff_t = int;
+typedef ptrdiff_t = __darwin_ptrdiff_t;
 typedef qaddr_t = ffi.Pointer<quad_t>;
 typedef quad_t = ffi.Int64;
 typedef Dartquad_t = int;
@@ -130850,8 +134624,7 @@ typedef Dartuser_time_t = int;
 typedef user_ulong_t = u_int64_t;
 typedef ushort = ffi.UnsignedShort;
 typedef Dartushort = int;
-typedef va_list = __darwin_va_list;
-typedef va_list$1 = __builtin_va_list;
+typedef va_list = __builtin_va_list;
 
 final class wait$1 extends ffi.Opaque {}
 

@@ -1,54 +1,52 @@
 import 'dart:ffi' as ffi;
 import 'dart:io';
 
-
-// Описываем сигнатуру базовой функции инициализации PJSIP для проверки
-typedef PjsuaCreateC = ffi.Int32 Function();
-typedef PjsuaCreateDart = int Function();
+// Подключаем автоматически сгенерированные через ffigen биндинги
+import 'pjsip_bindings.dart';
 
 class PjsipMacBinder {
-  late ffi.DynamicLibrary _pjsipLib;
-  late PjsuaCreateDart pjsuaCreate;
+  late final ffi.DynamicLibrary _pjsipLib;
+  late final PjsipBindings bindings;
 
   void loadLibrary() {
-    String libPath;
-    if (Platform.isMacOS) {
-      // Когда приложение запущено, все dylib лежат в папке Frameworks
-      // которая находится на одном уровне с папкой MacOS (где лежит бинарник)
-      // Путь к исполняемому файлу приложения: .../Runner.app/Contents/MacOS/Runner
-      final exePath = Platform.resolvedExecutable;
-      final contentsDir = File(exePath)
-          .parent
-          .parent
-          .path; // .../Runner.app/Contents
-
-      // Итоговый путь к встроенной библиотеке
-      libPath = '$contentsDir/Frameworks/libpjsua2.dylib';
-    } else {
-      throw UnsupportedError("Не поддерживаемая платформа");
+    if (!Platform.isMacOS) {
+      throw UnsupportedError("Неподдерживаемая платформа");
     }
+
+    // Путь к исполняемому файлу: .../Runner.app/Contents/MacOS/Runner
+    final exePath = Platform.resolvedExecutable;
+    final contentsDir = File(exePath).parent.parent.path; // .../Runner.app/Contents
+
+    // Xcode при Embed & Sign кладет фреймворк в Frameworks/PJSIP.framework/PJSIP
+    final libPath = '$contentsDir/Frameworks/PJSIP.framework/PJSIP';
 
     if (!File(libPath).existsSync()) {
-      throw Exception("Библиотека PJSIP не найдена по пути $libPath");
+      throw Exception(
+        "Фреймворк PJSIP не найден по пути: $libPath.\n"
+            "Проверьте, что PJSIP.xcframework добавлен в Xcode (Embed & Sign).",
+      );
     }
 
-    // 2. Загружаем динамическую библиотеку в память процесса
+    // Загружаем бинарник фреймворка в память процесса
     _pjsipLib = ffi.DynamicLibrary.open(libPath);
-    print("[🍏] PJSIP библиотека успешно загружена в память macOS!");
 
-    // 3. Биндим простейшую сишную функцию pjsua_create для проверки
-    // В PJSIP pjsua_create() возвращает статус (0 = PJ_SUCCESS)
-    pjsuaCreate = _pjsipLib
-        .lookup<ffi.NativeFunction<PjsuaCreateC>>('pjsua_create')
-        .asFunction<PjsuaCreateDart>();
+    // Инициализируем сгенерированный класс со всеми функциями и структурами PJSIP
+    bindings = PjsipBindings(_pjsipLib);
+
+    print("[🍏] PJSIP.framework успешно загружен в память macOS!");
   }
 
   void initCore() {
-    final status = pjsuaCreate();
+    // Вызываем метод напрямую из сгенерированных биндингов
+    final status = bindings.pjsua_create();
     if (status == 0) {
-      print("[✅] Ядро PJSIP успешно проинициализировано внутри Flutter!");
+      print("[✅] Ядро PJSIP 2.18 успешно проинициализировано внутри Flutter!");
     } else {
       print("[❌] Ошибка инициализации PJSIP. Код статуса: $status");
     }
+  }
+
+  void dispose() {
+    bindings.pjsua_destroy();
   }
 }
